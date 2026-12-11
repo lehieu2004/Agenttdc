@@ -1,0 +1,336 @@
+from datetime import datetime, timezone
+
+from fastapi import HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.db.models import (
+    ApprovalHistory,
+    ApprovalRequest,
+    ApprovalStatus,
+    AssetVersion,
+    Task,
+    TaskStatus,
+    User,
+    UserRole,
+)
+from app.services.audit_service import record_audit_log
+
+DIRECTOR_DECISIONS = {
+    ApprovalStatus.APPROVED.value,
+    ApprovalStatus.REVISION_REQUIRED.value,
+    ApprovalStatus.REJECTED.value,
+}
+
+
+def _add_history(
+    db: Session,
+    *,
+    request: ApprovalRequest,
+    from_status: str | None,
+    to_status: str,
+    actor: User,
+    note: str = "",
+) -> None:
+    db.add(
+        ApprovalHistory(
+            approval_request_id=request.id,
+            version_id=request.version_id,
+            from_status=from_status,
+            to_status=to_status,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            note=note,
+        )
+    )
+
+
+def create_asset_version_draft(
+    db: Session,
+    *,
+    task: Task,
+    approval_scope: str,
+    artifact_uri: str,
+    summary: str,
+    actor: User,
+) -> tuple[AssetVersion, ApprovalRequest]:
+    """Create a new versioned asset and DRAFT approval request, superseding prior approved ones."""
+    max_num = db.scalar(
+        select(func.max(AssetVersion.version_number)).where(AssetVersion.task_id == task.id)
+    )
+    next_num = (max_num or 0) + 1
+    version_id = f"{task.id[:8]}-v{next_num}"
+
+    # Any prior APPROVED request for this task becomes SUPERSEDED when a new version is created.
+    prior_approved = db.scalars(
+        select(ApprovalRequest).where(
+            ApprovalRequest.task_id == task.id,
+            ApprovalRequest.approval_status == ApprovalStatus.APPROVED.value,
+        )
+    ).all()
+    for prior in prior_approved:
+        old_status = prior.approval_status
+        prior.approval_status = ApprovalStatus.SUPERSEDED.value
+        _add_history(
+            db,
+            request=prior,
+            from_status=old_status,
+            to_status=ApprovalStatus.SUPERSEDED.value,
+            actor=actor,
+            note=f"Superseded by new version {version_id}",
+        )
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            action="APPROVAL_SUPERSEDED",
+            resource_type="approval_request",
+            resource_id=prior.id,
+            detail=f"Superseded by {version_id}",
+        )
+
+    asset = AssetVersion(
+        task_id=task.id,
+        version_number=next_num,
+        version_id=version_id,
+        approval_scope=approval_scope,
+        artifact_uri=artifact_uri,
+        summary=summary,
+        created_by_id=actor.id,
+    )
+    db.add(asset)
+    db.flush()
+
+    req = ApprovalRequest(
+        task_id=task.id,
+        asset_version_id=asset.id,
+        version_id=version_id,
+        approval_scope=approval_scope,
+        approval_status=ApprovalStatus.DRAFT.value,
+        submitted_by_id=actor.id,
+    )
+    db.add(req)
+    db.flush()
+
+    _add_history(
+        db,
+        request=req,
+        from_status=None,
+        to_status=ApprovalStatus.DRAFT.value,
+        actor=actor,
+        note="Created draft asset version",
+    )
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        actor_role=actor.role,
+        action="ASSET_VERSION_CREATED",
+        resource_type="asset_version",
+        resource_id=asset.version_id,
+        detail=f"scope={approval_scope}",
+    )
+    task.status = TaskStatus.IN_PROGRESS.value
+    db.commit()
+    db.refresh(asset)
+    db.refresh(req)
+    return asset, req
+
+
+def submit_for_review(
+    db: Session,
+    *,
+    request_id: str,
+    actor: User,
+    note: str = "",
+) -> ApprovalRequest:
+    """Move a DRAFT approval request into IN_REVIEW (QC -> Director)."""
+    req = db.get(ApprovalRequest, request_id)
+    if req is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
+
+    if req.approval_status != ApprovalStatus.DRAFT.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Only DRAFT requests can be submitted; current status is {req.approval_status}",
+        )
+
+    old_status = req.approval_status
+    req.approval_status = ApprovalStatus.IN_REVIEW.value
+
+    task = db.get(Task, req.task_id)
+    if task is not None:
+        task.status = TaskStatus.WAITING_APPROVAL.value
+
+    _add_history(
+        db,
+        request=req,
+        from_status=old_status,
+        to_status=ApprovalStatus.IN_REVIEW.value,
+        actor=actor,
+        note=note or "Submitted to Director Approval Center",
+    )
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        actor_role=actor.role,
+        action="APPROVAL_SUBMITTED",
+        resource_type="approval_request",
+        resource_id=req.id,
+        detail=f"version_id={req.version_id}",
+    )
+    db.commit()
+    db.refresh(req)
+    return req
+
+
+def decide_approval(
+    db: Session,
+    *,
+    request_id: str,
+    decision: str,
+    actor: User,
+    note: str = "",
+) -> ApprovalRequest:
+    """Apply Human Director decision (APPROVED, REVISION_REQUIRED, REJECTED)."""
+    if actor.role != UserRole.HUMAN_DIRECTOR.value:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            action="UNAUTHORIZED_APPROVAL_ATTEMPT",
+            resource_type="approval_request",
+            resource_id=request_id,
+            detail=f"Blocked non-director decision attempt: {decision}",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HUMAN_DIRECTOR can approve, reject, or request revision",
+        )
+
+    if decision not in DIRECTOR_DECISIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid decision '{decision}'",
+        )
+
+    req = db.get(ApprovalRequest, request_id)
+    if req is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
+
+    if req.approval_status != ApprovalStatus.IN_REVIEW.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Request must be IN_REVIEW to decide; current status is {req.approval_status}",
+        )
+
+    old_status = req.approval_status
+    req.approval_status = decision
+    req.decision_note = note
+    if decision == ApprovalStatus.APPROVED.value:
+        req.approved_by_id = actor.id
+        req.approved_at = datetime.now(timezone.utc)
+
+    task = db.get(Task, req.task_id)
+    if task is not None:
+        if decision == ApprovalStatus.APPROVED.value:
+            task.status = TaskStatus.DONE.value
+        elif decision == ApprovalStatus.REVISION_REQUIRED.value:
+            task.status = TaskStatus.REVISION_REQUIRED.value
+        else:
+            task.status = TaskStatus.REJECTED.value
+
+    _add_history(
+        db,
+        request=req,
+        from_status=old_status,
+        to_status=decision,
+        actor=actor,
+        note=note,
+    )
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        actor_role=actor.role,
+        action=f"APPROVAL_{decision}",
+        resource_type="approval_request",
+        resource_id=req.id,
+        detail=f"version_id={req.version_id}, scope={req.approval_scope}",
+    )
+    db.commit()
+    db.refresh(req)
+    return req
+
+
+def release_asset(
+    db: Session,
+    *,
+    request_id: str,
+    requested_scope: str,
+    actor: User,
+) -> ApprovalRequest:
+    """Release an APPROVED asset strictly for its approved scope (fail-closed)."""
+    if actor.role != UserRole.HUMAN_DIRECTOR.value:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            action="UNAUTHORIZED_RELEASE_ATTEMPT",
+            resource_type="approval_request",
+            resource_id=request_id,
+            detail=f"Blocked non-director release attempt for scope={requested_scope}",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HUMAN_DIRECTOR can release approved assets",
+        )
+
+    req = db.get(ApprovalRequest, request_id)
+    if req is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
+
+    if req.approval_status != ApprovalStatus.APPROVED.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Asset cannot be released unless APPROVED; current status is {req.approval_status}",
+        )
+
+    if req.approval_scope != requested_scope:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            action="SCOPE_MISMATCH_BLOCKED",
+            resource_type="approval_request",
+            resource_id=req.id,
+            detail=f"Approved scope '{req.approval_scope}' != requested '{requested_scope}'",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Scope mismatch: approved for '{req.approval_scope}', cannot release for '{requested_scope}'",
+        )
+
+    old_status = req.approval_status
+    req.approval_status = ApprovalStatus.RELEASED.value
+    _add_history(
+        db,
+        request=req,
+        from_status=old_status,
+        to_status=ApprovalStatus.RELEASED.value,
+        actor=actor,
+        note=f"Released for scope={requested_scope}",
+    )
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        actor_role=actor.role,
+        action="ASSET_RELEASED",
+        resource_type="approval_request",
+        resource_id=req.id,
+        detail=f"version_id={req.version_id}, scope={requested_scope}",
+    )
+    db.commit()
+    db.refresh(req)
+    return req

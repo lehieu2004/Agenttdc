@@ -1,0 +1,77 @@
+# HANDOVER — TDC AI Enterprise (Foundation + Core Platform + Phòng Media Pilot)
+
+**Ngày cập nhật:** 2026-12-11  
+**Thư mục dự án:** `C:\Users\leh14\.gemini\antigravity\scratch\TDC-AI-ENTERPRISE`  
+**Trạng thái:** Hoàn thành môi trường phát triển, Foundation Docs, Core Backend (Approval Engine + RBAC), Media Production Pipeline (FFmpeg + RustFS + Claude API), và Dashboard MVP.
+
+---
+
+## 1. Môi trường đã cài đặt & xác minh trên Windows 11
+- **Python:** `3.12.10` + `pip 25.0.1` (`C:\Users\leh14\AppData\Local\Programs\Python\Python312`)
+- **WSL2:** `Ubuntu` (đã cài lại sạch sẽ, WSL2)
+- **Docker Desktop:** `4.102.0` (`Docker 29.10.1`, `Docker Compose v5.8.1`)
+- **FFmpeg / FFprobe:** `Gyan.FFmpeg` (`ffmpeg-9.1-full_build`)
+- **Node.js / npm / Git / Claude Code:** Đã có sẵn và hoạt động.
+
+---
+
+## 2. Kiến trúc & Các file đã triển khai
+
+### Tài liệu Foundation (`docs/` & `decisions/`)
+- `CLAUDE.md` — Quy ước dự án và nguyên tắc bất biến cho AI/Claude Code.
+- `decisions/0001-architecture-foundation.md` — ADR nền tảng kiến trúc.
+- `decisions/0002-media-department-pilot-scope.md` — ADR phạm vi Pilot Phòng Media.
+- `docs/01-company-constitution/README.md` — Hiến chương doanh nghiệp AI.
+- `docs/02-organization/organization-design.md` — Ban điều hành, 9 phòng ban, Financial Intelligence Center.
+- `docs/03-product-requirements/prd-media-pilot.md` — PRD Core Platform + Phòng Media.
+- `docs/04-technical-architecture/technical-architecture.md` — Modular Monolith + Agent Runtime.
+- `docs/05-data-architecture/data-architecture.md` — Dữ liệu 3 tầng (`RAW` / `VERIFIED` / `APPROVED`) & nhóm bảng DB.
+- `docs/07-security-and-approval/approval-engine-policy.md` — Quy trình & 8 điều kiện kỹ thuật của Approval Engine.
+- `docs/08-workflow-architecture/media-production-workflow.md` — Quy trình sản xuất Media (`9:16`, `16:9`, `image_poster_thumb`).
+- `docs/10-implementation/implementation-plan-media-pilot.md` — Lộ trình triển khai.
+
+### Hạ tầng & Backend (`infrastructure/` & `backend/`)
+- `infrastructure/docker-compose.yml` — `pgvector/pgvector:pg16` (`5432`) + `rustfs/rustfs:latest` (`9000`/`9001`).
+- `backend/app/db/models.py` — 9 bảng: `departments`, `users`, `tasks`, `asset_versions`, `approval_requests`, `approval_history`, `audit_logs`, `agents`, `agent_runs`.
+- `backend/app/db/seed.py` — Seed phòng ban `MEDIA`, 3 vai trò (`director`, `sysadmin`, `media_agent`) và 3 Agent (`media_strategist`, `media_producer`, `ai_controller_qc`).
+- `backend/app/core/security.py` — RBAC fail-closed (`X-User-Id`), ghi `audit_logs` khi bị từ chối.
+- `backend/app/services/approval_engine.py` — 7 trạng thái, bắt buộc `version_id` + `approval_scope`, tự động `SUPERSEDED` bản cũ, chặn Agent/SystemAdmin tự duyệt.
+- `backend/app/services/media_pipeline.py` — Sinh Brief/Script/Storyboard (ưu tiên `ANTHROPIC_API_KEY` / `claude-sonnet-4-20250514`, fallback `GEMINI_API_KEY` hoặc mẫu local) → render Pillow + FFmpeg → QC qua `ffprobe`.
+- `backend/app/services/storage_service.py` — Upload/đọc từ RustFS S3 (có fallback local khi test offline).
+- `backend/app/api/routes/` — `auth.py`, `org.py`, `tasks.py`, `approvals.py`, `media.py` (tải về chính thức bị khóa cho tới khi `APPROVED`), `agents.py`, `audit.py`.
+
+### Frontend Dashboard (`frontend/`)
+- `frontend/src/lib/api.ts` & `frontend/src/app/page.tsx` — Giao diện Next.js gồm:
+  - Chuyển vai trò dev (`Human Director`, `Media Agent`, `System Admin`).
+  - Tab **Phòng Media & Approval Center**: tạo task, chạy pipeline, xem trước video/ảnh, duyệt (`APPROVE` / `REVISION_REQUIRED` / `REJECTED`), tải về bản đã duyệt.
+  - Tab **Agent Monitoring & Audit Logs**: xem danh sách Agent, lịch sử `agent_runs` và `audit_logs`.
+
+---
+
+## 3. Trạng thái kiểm thử đã xác minh
+- **Backend (`backend\.venv\Scripts\pytest.exe -v`):** `6 passed` (`test_health.py`, `test_approval_engine.py`, `test_media_pipeline.py`).
+- **Frontend (`frontend\npm run build`):** Biên dịch thành công (`4/4` static pages).
+
+---
+
+## 4. Lệnh khởi chạy hệ thống trên máy
+1. Bật **Docker Desktop** từ Windows Start Menu.
+2. Khởi chạy DB + Storage và đồng bộ bảng:
+   ```powershell
+   docker compose -f infrastructure/docker-compose.yml up -d
+   cd backend; .\.venv\Scripts\python.exe -m app.db.seed
+   ```
+3. Điền `ANTHROPIC_API_KEY` vào file `.env` ở thư mục gốc (không commit `.env`).
+4. Chạy Backend (`8000`) & Frontend (`3000`):
+   ```powershell
+   cd backend; .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+   cd frontend; npm run dev
+   ```
+
+---
+
+## 5. Hạng mục tiếp theo cần làm (cho AI tiếp nhận)
+1. Tích hợp API sinh ảnh/audio/video AI thực tế (ngoài kịch bản Claude) vào `media_pipeline.py` nếu cần.
+2. Triển khai **Financial Intelligence Center** (báo cáo tài chính 07:00 `Asia/Ho_Chi_Minh`) và **n8n** scheduling.
+3. Triển khai kênh thông báo **Telegram / Email / Zalo** dẫn link về Dashboard (không tạo luồng duyệt độc lập).
+4. Thay thế dev header `X-User-Id` bằng cơ chế authentication chính thức (JWT/session) trước khi triển khai production.

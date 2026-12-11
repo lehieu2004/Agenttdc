@@ -1,0 +1,30 @@
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    app_env: str = "development"
+    app_name: str = "TDC AI Enterprise"
+    database_url: str = (
+        "postgresql+psycopg://tdc_admin:tdc_dev_password_change_me@localhost:5432/tdc_enterprise"
+    )
+    s3_endpoint: str = "http://localhost:9000"
+    s3_access_key: str = "tdc_s3_admin"
+    s3_secret_key: str = "tdc_s3_dev_password_change_me"
+    s3_bucket: str = "tdc-media-assets"
+    local_media_dir: str = str(Path(__file__).resolve().parents[2] / "media_artifacts")
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-sonnet-4-20250514"
+    gemini_api_key: str = ""
+
+    model_config = SettingsConfigDict(
+        env_file="../.env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+settings = Settings()

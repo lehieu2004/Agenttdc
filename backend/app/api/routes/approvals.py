@@ -1,0 +1,85 @@
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.security import get_current_user, require_roles
+from app.db.models import ApprovalHistory, ApprovalRequest, User, UserRole
+from app.db.session import get_db
+from app.schemas.core import (
+    ApprovalHistoryOut,
+    ApprovalRequestOut,
+    DecideApprovalIn,
+    ReleaseAssetIn,
+    SubmitReviewIn,
+)
+from app.services.approval_engine import decide_approval, release_asset, submit_for_review
+
+router = APIRouter(prefix="/api/approvals", tags=["approvals"])
+
+
+@router.get("", response_model=list[ApprovalRequestOut])
+def list_approvals(
+    status_filter: str | None = Query(default=None, alias="status"),
+    _: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ApprovalRequest]:
+    stmt = select(ApprovalRequest).order_by(ApprovalRequest.created_at.desc())
+    if status_filter:
+        stmt = stmt.where(ApprovalRequest.approval_status == status_filter)
+    return list(db.scalars(stmt).all())
+
+
+@router.post("/{request_id}/submit", response_model=ApprovalRequestOut)
+def submit_approval_request(
+    request_id: str,
+    payload: SubmitReviewIn,
+    actor: User = Depends(require_roles(UserRole.AGENT_SERVICE, UserRole.HUMAN_DIRECTOR)),
+    db: Session = Depends(get_db),
+) -> ApprovalRequest:
+    return submit_for_review(db, request_id=request_id, actor=actor, note=payload.note)
+
+
+@router.post("/{request_id}/decide", response_model=ApprovalRequestOut)
+def decide_approval_request(
+    request_id: str,
+    payload: DecideApprovalIn,
+    actor: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ApprovalRequest:
+    return decide_approval(
+        db,
+        request_id=request_id,
+        decision=payload.decision,
+        actor=actor,
+        note=payload.note,
+    )
+
+
+@router.post("/{request_id}/release", response_model=ApprovalRequestOut)
+def release_approval_asset(
+    request_id: str,
+    payload: ReleaseAssetIn,
+    actor: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ApprovalRequest:
+    return release_asset(
+        db,
+        request_id=request_id,
+        requested_scope=payload.requested_scope,
+        actor=actor,
+    )
+
+
+@router.get("/{request_id}/history", response_model=list[ApprovalHistoryOut])
+def get_approval_history(
+    request_id: str,
+    _: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ApprovalHistory]:
+    return list(
+        db.scalars(
+            select(ApprovalHistory)
+            .where(ApprovalHistory.approval_request_id == request_id)
+            .order_by(ApprovalHistory.created_at.asc())
+        ).all()
+    )
