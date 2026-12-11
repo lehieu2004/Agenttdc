@@ -60,6 +60,21 @@ def create_user(
 ) -> User:
     if payload.role not in {r.value for r in UserRole}:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid role")
+    if payload.role == UserRole.HUMAN_DIRECTOR.value:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            actor_role=actor.role,
+            action="DIRECTOR_CREATION_BLOCKED",
+            resource_type="user",
+            resource_id=payload.username,
+            detail="System Admin may not grant content approval rights",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Human Director accounts cannot be created through the API",
+        )
     if db.scalar(select(User).where(User.username == payload.username)) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
     user = User(

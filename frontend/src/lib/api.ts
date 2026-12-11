@@ -1,6 +1,6 @@
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export interface DevUser {
+export interface CurrentUser {
   id: string;
   username: string;
   display_name: string;
@@ -70,79 +70,101 @@ export interface AuditLogInfo {
   created_at: string;
 }
 
-async function apiFetch<T>(path: string, userId?: string, init?: RequestInit): Promise<T> {
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function apiFetch<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string> | undefined),
   };
-  if (userId) {
-    headers["X-User-Id"] = userId;
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(errBody.detail || `Request failed (${res.status})`);
+    throw new ApiError(errBody.detail || `Request failed (${res.status})`, res.status);
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
-export async function fetchDevPersonas(): Promise<{ users: DevUser[]; departments: Department[] }> {
-  return apiFetch("/api/auth/dev-personas");
+export async function login(username: string, password: string): Promise<{ token: string; user: CurrentUser }> {
+  return apiFetch("/api/auth/login", undefined, {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
 }
 
-export async function fetchTasks(userId: string): Promise<MediaTask[]> {
-  return apiFetch("/api/tasks", userId);
+export async function logout(token: string): Promise<void> {
+  await apiFetch("/api/auth/logout", token, { method: "POST" });
+}
+
+export async function fetchMe(token: string): Promise<CurrentUser> {
+  return apiFetch("/api/auth/me", token);
+}
+
+export async function fetchDepartments(token: string): Promise<Department[]> {
+  return apiFetch("/api/org/departments", token);
+}
+
+export async function fetchTasks(token: string): Promise<MediaTask[]> {
+  return apiFetch("/api/tasks", token);
 }
 
 export async function createTask(
-  userId: string,
+  token: string,
   payload: { title: string; description: string; department_id: string; target_scope: string }
 ): Promise<MediaTask> {
-  return apiFetch("/api/tasks", userId, {
+  return apiFetch("/api/tasks", token, {
     method: "POST",
     body: JSON.stringify({ ...payload, assigned_agent_code: "media_producer" }),
   });
 }
 
-export async function produceMediaForTask(userId: string, taskId: string): Promise<unknown> {
-  return apiFetch(`/api/media/tasks/${taskId}/produce`, userId, { method: "POST" });
+export async function produceMediaForTask(token: string, taskId: string): Promise<unknown> {
+  return apiFetch(`/api/media/tasks/${taskId}/produce`, token, { method: "POST" });
 }
 
-export async function fetchApprovals(userId: string): Promise<ApprovalRequest[]> {
-  return apiFetch("/api/approvals", userId);
+export async function fetchApprovals(token: string): Promise<ApprovalRequest[]> {
+  return apiFetch("/api/approvals", token);
 }
 
-export async function fetchAgents(userId: string): Promise<AgentInfo[]> {
-  return apiFetch("/api/agents", userId);
+export async function fetchAgents(token: string): Promise<AgentInfo[]> {
+  return apiFetch("/api/agents", token);
 }
 
-export async function fetchAgentRuns(userId: string): Promise<AgentRunInfo[]> {
-  return apiFetch("/api/agents/runs", userId);
+export async function fetchAgentRuns(token: string): Promise<AgentRunInfo[]> {
+  return apiFetch("/api/agents/runs", token);
 }
 
-export async function fetchAuditLogs(userId: string): Promise<AuditLogInfo[]> {
-  return apiFetch("/api/audit/logs", userId);
+export async function fetchAuditLogs(token: string): Promise<AuditLogInfo[]> {
+  return apiFetch("/api/audit/logs", token);
 }
 
 export async function decideApproval(
-  userId: string,
+  token: string,
   requestId: string,
   decision: "APPROVED" | "REVISION_REQUIRED" | "REJECTED",
   note: string
 ): Promise<ApprovalRequest> {
-  return apiFetch(`/api/approvals/${requestId}/decide`, userId, {
+  return apiFetch(`/api/approvals/${requestId}/decide`, token, {
     method: "POST",
     body: JSON.stringify({ decision, note }),
   });
 }
 
 export async function fetchAssetBlobUrl(
-  userId: string,
+  token: string,
   assetVersionId: string,
   mode: "preview" | "download"
 ): Promise<{ url: string; contentType: string }> {
   const res = await fetch(`${API_BASE}/api/media/assets/${assetVersionId}/${mode}`, {
-    headers: { "X-User-Id": userId },
+    headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({ detail: res.statusText }));

@@ -1,61 +1,11 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from app.db.models import ApprovalStatus, Department, User, UserRole
-from app.db.session import Base, get_db
-from app.main import app
+from app.db.models import ApprovalStatus
 
 
-@pytest.fixture()
-def client_and_actors():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    Base.metadata.create_all(bind=engine)
-
-    db = TestingSessionLocal()
-    dept = Department(code="MEDIA", name="Media Production")
-    db.add(dept)
-    db.flush()
-
-    director = User(username="director", display_name="Human Director", role=UserRole.HUMAN_DIRECTOR.value)
-    admin = User(username="sysadmin", display_name="System Admin", role=UserRole.SYSTEM_ADMIN.value)
-    agent = User(
-        username="media_agent",
-        display_name="Media Agent",
-        role=UserRole.AGENT_SERVICE.value,
-        department_id=dept.id,
-    )
-    db.add_all([director, admin, agent])
-    db.commit()
-    db.refresh(dept)
-    db.refresh(director)
-    db.refresh(admin)
-    db.refresh(agent)
-    db.close()
-
-    def override_get_db():
-        session = TestingSessionLocal()
-        try:
-            yield session
-        finally:
-            session.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as client:
-        yield client, {
-            "dept_id": dept.id,
-            "director_id": director.id,
-            "admin_id": admin.id,
-            "agent_id": agent.id,
-        }
-    app.dependency_overrides.clear()
+def _store(actors, task_id: str, name: str) -> str:
+    path = actors["media_dir"] / "media" / task_id / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(name.encode())
+    return f"local://media/{task_id}/{name}"
 
 
 def test_unauthenticated_access_is_blocked(client_and_actors) -> None:
@@ -66,9 +16,9 @@ def test_unauthenticated_access_is_blocked(client_and_actors) -> None:
 
 def test_approval_engine_enforces_rbac_scope_and_superseding(client_and_actors) -> None:
     client, actors = client_and_actors
-    director_hdr = {"X-User-Id": actors["director_id"]}
-    admin_hdr = {"X-User-Id": actors["admin_id"]}
-    agent_hdr = {"X-User-Id": actors["agent_id"]}
+    director_hdr = actors["director_hdr"]
+    admin_hdr = actors["admin_hdr"]
+    agent_hdr = actors["agent_hdr"]
 
     # 1. Create task and v1 draft as agent
     task_res = client.post(
@@ -90,7 +40,7 @@ def test_approval_engine_enforces_rbac_scope_and_superseding(client_and_actors) 
         headers=agent_hdr,
         json={
             "approval_scope": "short_video_vertical",
-            "artifact_uri": "s3://tdc-media-assets/reel-v1.mp4",
+            "artifact_uri": _store(actors, task_id, "reel-v1.mp4"),
             "summary": "Initial 9:16 cut",
         },
     )
@@ -158,7 +108,7 @@ def test_approval_engine_enforces_rbac_scope_and_superseding(client_and_actors) 
         headers=agent_hdr,
         json={
             "approval_scope": "short_video_vertical",
-            "artifact_uri": "s3://tdc-media-assets/reel-v2.mp4",
+            "artifact_uri": _store(actors, task_id, "reel-v2.mp4"),
             "summary": "Updated captions",
         },
     )

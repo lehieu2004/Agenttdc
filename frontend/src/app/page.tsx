@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  ApiError,
   AgentInfo,
   AgentRunInfo,
   ApprovalRequest,
@@ -9,14 +10,17 @@ import {
   createTask,
   decideApproval,
   Department,
-  DevUser,
+  CurrentUser,
   fetchAgentRuns,
   fetchAgents,
   fetchApprovals,
   fetchAssetBlobUrl,
   fetchAuditLogs,
-  fetchDevPersonas,
+  fetchDepartments,
+  fetchMe,
   fetchTasks,
+  login,
+  logout,
   MediaTask,
   produceMediaForTask,
 } from "@/lib/api";
@@ -37,10 +41,14 @@ const STATUS_COLORS: Record<string, string> = {
   SUPERSEDED: "#475569",
 };
 
+const TOKEN_KEY = "tdc_session_token";
+
 export default function CommandCenterPage() {
-  const [users, setUsers] = useState<DevUser[]>([]);
+  const [activeUser, setActiveUser] = useState<CurrentUser | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [activeUserId, setActiveUserId] = useState<string>("");
+  const [token, setToken] = useState<string>("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [tasks, setTasks] = useState<MediaTask[]>([]);
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([]);
   const [agents, setAgents] = useState<AgentInfo[]>([]);
@@ -60,8 +68,22 @@ export default function CommandCenterPage() {
   const [feedback, setFeedback] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
 
-  const activeUser = users.find((u) => u.id === activeUserId) || null;
   const mediaDept = departments.find((d) => d.code === "MEDIA") || departments[0] || null;
+
+  const clearSession = useCallback(() => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    setToken("");
+    setActiveUser(null);
+    setTasks([]);
+    setApprovals([]);
+    setAgents([]);
+    setAgentRuns([]);
+    setAuditLogs([]);
+    setSelectedReq(null);
+    setPreviewUrl(null);
+    setDecisionNote("");
+    setFeedback("");
+  }, []);
 
   const refreshAll = useCallback(async (uid: string) => {
     if (!uid) return;
@@ -84,38 +106,68 @@ export default function CommandCenterPage() {
       }
       setErrorMsg("");
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        clearSession();
+        setErrorMsg("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        return;
+      }
       setErrorMsg(err instanceof Error ? err.message : "Lỗi tải dữ liệu");
     }
+  }, [clearSession]);
+
+  useEffect(() => {
+    setToken(sessionStorage.getItem(TOKEN_KEY) || "");
   }, []);
 
   useEffect(() => {
-    fetchDevPersonas()
-      .then((data) => {
-        setUsers(data.users);
-        setDepartments(data.departments);
-        const director = data.users.find((u) => u.role === "HUMAN_DIRECTOR") || data.users[0];
-        if (director) {
-          setActiveUserId(director.id);
-        }
+    if (!token) return;
+    Promise.all([fetchMe(token), fetchDepartments(token)])
+      .then(([user, depts]) => {
+        setActiveUser(user);
+        setDepartments(depts);
+        return refreshAll(token);
       })
       .catch((err) => {
-        setErrorMsg(err instanceof Error ? err.message : "Không kết nối được Backend API (localhost:8000)");
+        clearSession();
+        setErrorMsg(
+          err instanceof ApiError
+            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : "Không kết nối được Backend API (localhost:8000)"
+        );
       });
-  }, []);
+  }, [token, refreshAll, clearSession]);
 
-  useEffect(() => {
-    if (activeUserId) {
-      refreshAll(activeUserId);
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    try {
+      const result = await login(username.trim(), password);
+      sessionStorage.setItem(TOKEN_KEY, result.token);
+      setToken(result.token);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof ApiError
+          ? "Sai thông tin đăng nhập hoặc tài khoản đang tạm khóa."
+          : "Không kết nối được Backend API (localhost:8000)"
+      );
+    } finally {
+      setPassword("");
     }
-  }, [activeUserId, refreshAll]);
+  };
+
+  const handleLogout = async () => {
+    await logout(token).catch(() => undefined);
+    clearSession();
+    setErrorMsg("");
+  };
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeUserId || !mediaDept || !title.trim()) return;
+    if (!token || !mediaDept || !title.trim()) return;
     setErrorMsg("");
     setFeedback("");
     try {
-      await createTask(activeUserId, {
+      await createTask(token, {
         title: title.trim(),
         description: description.trim(),
         department_id: mediaDept.id,
@@ -124,21 +176,21 @@ export default function CommandCenterPage() {
       setTitle("");
       setDescription("");
       setFeedback("Đã tạo nhiệm vụ sản xuất Media.");
-      await refreshAll(activeUserId);
+      await refreshAll(token);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Không tạo được task");
     }
   };
 
   const handleProduce = async (taskId: string) => {
-    if (!activeUserId) return;
+    if (!token) return;
     setBusyTaskId(taskId);
     setErrorMsg("");
     setFeedback("");
     try {
-      await produceMediaForTask(activeUserId, taskId);
+      await produceMediaForTask(token, taskId);
       setFeedback("Pipeline hoàn tất (FFmpeg + QC) và đã gửi sang Approval Center (IN_REVIEW).");
-      await refreshAll(activeUserId);
+      await refreshAll(token);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Lỗi chạy Media Pipeline");
     } finally {
@@ -151,9 +203,9 @@ export default function CommandCenterPage() {
     setPreviewUrl(null);
     setPreviewType("");
     setErrorMsg("");
-    if (!activeUserId) return;
+    if (!token) return;
     try {
-      const { url, contentType } = await fetchAssetBlobUrl(activeUserId, req.asset_version_id, "preview");
+      const { url, contentType } = await fetchAssetBlobUrl(token, req.asset_version_id, "preview");
       setPreviewUrl(url);
       setPreviewType(contentType);
     } catch (err) {
@@ -162,25 +214,25 @@ export default function CommandCenterPage() {
   };
 
   const handleDecision = async (decision: "APPROVED" | "REVISION_REQUIRED" | "REJECTED") => {
-    if (!activeUserId || !selectedReq) return;
+    if (!token || !selectedReq) return;
     setErrorMsg("");
     setFeedback("");
     try {
-      const updated = await decideApproval(activeUserId, selectedReq.id, decision, decisionNote);
+      const updated = await decideApproval(token, selectedReq.id, decision, decisionNote);
       setSelectedReq(updated);
       setDecisionNote("");
       setFeedback(`Đã cập nhật trạng thái: ${updated.approval_status}`);
-      await refreshAll(activeUserId);
+      await refreshAll(token);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Thao tác bị từ chối");
     }
   };
 
   const handleDownloadApproved = async () => {
-    if (!activeUserId || !selectedReq) return;
+    if (!token || !selectedReq) return;
     setErrorMsg("");
     try {
-      const { url, contentType } = await fetchAssetBlobUrl(activeUserId, selectedReq.asset_version_id, "download");
+      const { url, contentType } = await fetchAssetBlobUrl(token, selectedReq.asset_version_id, "download");
       const ext = contentType.includes("png") ? "png" : "mp4";
       const a = document.createElement("a");
       a.href = url;
@@ -212,29 +264,27 @@ export default function CommandCenterPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <label htmlFor="persona-select" style={{ fontSize: 13, color: "#94a3b8" }}>
-            Vai trò đang thao tác:
-          </label>
-          <select
-            id="persona-select"
-            value={activeUserId}
-            onChange={(e) => setActiveUserId(e.target.value)}
-            style={{
-              background: "#111827",
-              color: "#f8fafc",
-              border: "1px solid #334155",
-              borderRadius: 8,
-              padding: "8px 12px",
-            }}
-          >
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.display_name} ({u.role})
-              </option>
-            ))}
-          </select>
-        </div>
+        {activeUser && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+            <span>
+              {activeUser.display_name} ({activeUser.role})
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                background: "#111827",
+                color: "#f8fafc",
+                border: "1px solid #334155",
+                borderRadius: 8,
+                padding: "8px 12px",
+                cursor: "pointer",
+              }}
+            >
+              Đăng xuất
+            </button>
+          </div>
+        )}
       </header>
 
       {errorMsg && (
@@ -248,6 +298,37 @@ export default function CommandCenterPage() {
         </div>
       )}
 
+      {!activeUser ? (
+        <form onSubmit={handleLogin} style={{ display: "grid", gap: 12, maxWidth: 360, margin: "48px auto" }}>
+          <h2 style={{ fontSize: 18, margin: 0 }}>Đăng nhập</h2>
+          <label htmlFor="username">Tên đăng nhập</label>
+          <input
+            id="username"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+            style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #334155", background: "#0b0f19", color: "#f8fafc" }}
+          />
+          <label htmlFor="password">Mật khẩu</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #334155", background: "#0b0f19", color: "#f8fafc" }}
+          />
+          <button
+            type="submit"
+            style={{ padding: "10px 14px", borderRadius: 8, border: "none", background: "#0284c7", color: "#fff", fontWeight: 600, cursor: "pointer" }}
+          >
+            Đăng nhập
+          </button>
+        </form>
+      ) : (
+      <>
       <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
         <button
           type="button"
@@ -608,6 +689,8 @@ export default function CommandCenterPage() {
           )}
         </section>
       </div>
+      )}
+      </>
       )}
     </main>
   );

@@ -1,28 +1,29 @@
 from collections.abc import Callable
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.db.models import User, UserRole
 from app.db.session import get_db
 from app.services.audit_service import record_audit_log
+from app.services.auth_service import resolve_session
+
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_current_user(
-    x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
-    """Resolve and validate the active caller from X-User-Id header (fail-closed)."""
-    if not x_user_id:
+    """Resolve the caller from a session token (fail-closed)."""
+    user = resolve_session(db, credentials.credentials) if credentials else None
+    if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing X-User-Id authentication header",
-        )
-    user = db.get(User, x_user_id)
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or inactive user",
+            detail="Login required or session expired",
+            headers={"WWW-Authenticate": "Bearer"},
         )
     return user
 

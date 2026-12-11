@@ -9,9 +9,10 @@ from app.db.models import AgentRun, ApprovalRequest, ApprovalStatus, AssetVersio
 from app.db.session import get_db
 from app.schemas.core import VersionWithApprovalOut
 from app.services.approval_engine import create_asset_version_draft, submit_for_review
+from app.services.artifact_integrity import read_sealed_artifact
 from app.services.audit_service import record_audit_log
 from app.services.media_pipeline import produce_media_asset
-from app.services.storage_service import read_media_artifact, upload_media_artifact
+from app.services.storage_service import upload_media_artifact
 
 router = APIRouter(prefix="/api/media", tags=["media"])
 
@@ -90,7 +91,7 @@ def produce_media_for_task(
 @router.get("/assets/{asset_version_id}/preview")
 def preview_media_asset(
     asset_version_id: str,
-    _: User = Depends(require_roles(UserRole.HUMAN_DIRECTOR, UserRole.AGENT_SERVICE)),
+    actor: User = Depends(require_roles(UserRole.HUMAN_DIRECTOR, UserRole.AGENT_SERVICE)),
     db: Session = Depends(get_db),
 ) -> Response:
     """Stream media asset for Director preview on Dashboard."""
@@ -98,7 +99,7 @@ def preview_media_asset(
     if asset is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset version not found")
 
-    data = read_media_artifact(asset.artifact_uri)
+    data = read_sealed_artifact(db, asset, actor)
     media_type, _ = _guess_media_type(asset.artifact_uri)
     return Response(content=data, media_type=media_type)
 
@@ -149,7 +150,7 @@ def download_approved_media_asset(
             detail=f"Asset must be APPROVED before download; current status is {current_status}",
         )
 
-    data = read_media_artifact(asset.artifact_uri)
+    data = read_sealed_artifact(db, asset, actor)
     media_type, ext = _guess_media_type(asset.artifact_uri)
     filename = f"{asset.version_id}_{asset.approval_scope}.{ext}"
     return Response(

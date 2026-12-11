@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -282,7 +283,7 @@ def produce_media_asset(
         subprocess.run(cmd, capture_output=True, text=True, check=True)
 
     qc_report = run_technical_qc(output_file, target_scope)
-    object_key = f"media/{task_id}/{output_file.name}"
+    object_key = f"media/{task_id}/{uuid.uuid4().hex}/{output_file.name}"
     summary = json.dumps({"plan": plan, "qc": qc_report, "model": model_used}, ensure_ascii=False)
 
     return ProducedMediaResult(

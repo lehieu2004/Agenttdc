@@ -1,26 +1,48 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi.security import HTTPAuthorizationCredentials
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.db.models import Department, User
+from app.core.security import bearer_scheme, get_current_user
+from app.db.models import User
 from app.db.session import get_db
-from app.schemas.core import DepartmentOut, UserOut
+from app.schemas.core import UserOut
+from app.services.auth_service import end_session, login
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@router.get("/dev-personas")
-def list_dev_personas(db: Session = Depends(get_db)) -> dict[str, object]:
-    """Return seeded dev personas and departments when APP_ENV=development."""
-    if settings.app_env != "development":
+class LoginIn(BaseModel):
+    username: str = Field(..., max_length=64)
+    password: str = Field(..., max_length=256)
+
+
+class LoginOut(BaseModel):
+    token: str
+    user: UserOut
+
+
+@router.post("/login", response_model=LoginOut)
+def login_route(payload: LoginIn, db: Session = Depends(get_db)) -> dict[str, object]:
+    result = login(db, payload.username, payload.password)
+    if result is None:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dev personas endpoint is disabled outside development",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials or account temporarily locked",
         )
-    users = list(db.scalars(select(User).order_by(User.username)).all())
-    departments = list(db.scalars(select(Department).order_by(Department.code)).all())
-    return {
-        "users": [UserOut.model_validate(u) for u in users],
-        "departments": [DepartmentOut.model_validate(d) for d in departments],
-    }
+    token, user = result
+    return {"token": token, "user": user}
+
+
+@router.get("/me", response_model=UserOut)
+def me(user: User = Depends(get_current_user)) -> User:
+    return user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> None:
+    if credentials is not None:
+        end_session(db, credentials.credentials)

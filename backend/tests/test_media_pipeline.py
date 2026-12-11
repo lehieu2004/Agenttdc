@@ -1,68 +1,15 @@
 import json
-from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
-from app.db.models import ApprovalStatus, Department, User, UserRole
-from app.db.session import Base, get_db
-from app.main import app
+from app.db.models import ApprovalStatus
 
 
-@pytest.fixture()
-def media_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(settings, "local_media_dir", str(tmp_path / "media_artifacts"))
-    # Force offline local storage fallback in unit test so tests stay fast and isolated
-    monkeypatch.setattr(settings, "s3_endpoint", "http://127.0.0.1:1")
-
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    Base.metadata.create_all(bind=engine)
-
-    db = TestingSessionLocal()
-    dept = Department(code="MEDIA", name="Media Production")
-    db.add(dept)
-    db.flush()
-
-    director = User(username="director", display_name="Human Director", role=UserRole.HUMAN_DIRECTOR.value)
-    agent = User(
-        username="media_agent",
-        display_name="Media Agent",
-        role=UserRole.AGENT_SERVICE.value,
-        department_id=dept.id,
-    )
-    db.add_all([director, agent])
-    db.commit()
-    db.refresh(dept)
-    db.refresh(director)
-    db.refresh(agent)
-    db.close()
-
-    def override_get_db():
-        session = TestingSessionLocal()
-        try:
-            yield session
-        finally:
-            session.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as client:
-        yield client, {"dept_id": dept.id, "director_id": director.id, "agent_id": agent.id}
-    app.dependency_overrides.clear()
-
-
-def test_produce_short_video_and_gate_download_until_approved(media_client) -> None:
-    client, actors = media_client
-    director_hdr = {"X-User-Id": actors["director_id"]}
-    agent_hdr = {"X-User-Id": actors["agent_id"]}
+def test_produce_short_video_and_gate_download_until_approved(client_and_actors) -> None:
+    client, actors = client_and_actors
+    director_hdr = actors["director_hdr"]
+    agent_hdr = actors["agent_hdr"]
 
     task_res = client.post(
         "/api/tasks",
@@ -118,10 +65,10 @@ def test_produce_short_video_and_gate_download_until_approved(media_client) -> N
     assert runs[0]["status"] == "SUCCEEDED"
 
 
-def test_produce_image_thumbnail_pipeline(media_client) -> None:
-    client, actors = media_client
-    director_hdr = {"X-User-Id": actors["director_id"]}
-    agent_hdr = {"X-User-Id": actors["agent_id"]}
+def test_produce_image_thumbnail_pipeline(client_and_actors) -> None:
+    client, actors = client_and_actors
+    director_hdr = actors["director_hdr"]
+    agent_hdr = actors["agent_hdr"]
 
     task_res = client.post(
         "/api/tasks",

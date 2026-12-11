@@ -14,7 +14,20 @@ from app.db.models import (
     User,
     UserRole,
 )
+from app.services.artifact_integrity import (
+    read_sealed_artifact,
+    seal_artifact,
+    validate_artifact_uri,
+)
 from app.services.audit_service import record_audit_log
+
+# A new version replaces every earlier version that is approved or could still become so.
+SUPERSEDABLE = {
+    ApprovalStatus.DRAFT.value,
+    ApprovalStatus.IN_REVIEW.value,
+    ApprovalStatus.APPROVED.value,
+    ApprovalStatus.RELEASED.value,
+}
 
 DIRECTOR_DECISIONS = {
     ApprovalStatus.APPROVED.value,
@@ -45,6 +58,18 @@ def _add_history(
     )
 
 
+def _lock_request(db: Session, request_id: str) -> ApprovalRequest | None:
+    """Lock a request and reload it, so a cached status never overwrites a newer one.
+
+    The task is always locked before its requests; a different order would deadlock.
+    """
+    task_id = db.scalar(select(ApprovalRequest.task_id).where(ApprovalRequest.id == request_id))
+    if task_id is None:
+        return None
+    db.get(Task, task_id, with_for_update={"key_share": True}, populate_existing=True)
+    return db.get(ApprovalRequest, request_id, with_for_update=True, populate_existing=True)
+
+
 def create_asset_version_draft(
     db: Session,
     *,
@@ -54,21 +79,30 @@ def create_asset_version_draft(
     summary: str,
     actor: User,
 ) -> tuple[AssetVersion, ApprovalRequest]:
-    """Create a new versioned asset and DRAFT approval request, superseding prior approved ones."""
+    """Create a new versioned asset and DRAFT approval request, superseding earlier ones."""
+    validate_artifact_uri(artifact_uri, task.id)
+    if db.scalar(select(AssetVersion.id).where(AssetVersion.artifact_uri == artifact_uri)):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="artifact_uri already belongs to another version",
+        )
+    # One new version per task at a time. FOR NO KEY UPDATE: agent_runs already holds a FK lock here.
+    db.refresh(task, with_for_update={"key_share": True})
+
     max_num = db.scalar(
         select(func.max(AssetVersion.version_number)).where(AssetVersion.task_id == task.id)
     )
     next_num = (max_num or 0) + 1
     version_id = f"{task.id[:8]}-v{next_num}"
 
-    # Any prior APPROVED request for this task becomes SUPERSEDED when a new version is created.
-    prior_approved = db.scalars(
+    prior_requests = db.scalars(
         select(ApprovalRequest).where(
             ApprovalRequest.task_id == task.id,
-            ApprovalRequest.approval_status == ApprovalStatus.APPROVED.value,
+            ApprovalRequest.approval_status.in_(SUPERSEDABLE),
         )
+        .with_for_update()
     ).all()
-    for prior in prior_approved:
+    for prior in prior_requests:
         old_status = prior.approval_status
         prior.approval_status = ApprovalStatus.SUPERSEDED.value
         _add_history(
@@ -144,7 +178,7 @@ def submit_for_review(
     note: str = "",
 ) -> ApprovalRequest:
     """Move a DRAFT approval request into IN_REVIEW (QC -> Director)."""
-    req = db.get(ApprovalRequest, request_id)
+    req = _lock_request(db, request_id)
     if req is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
 
@@ -155,6 +189,7 @@ def submit_for_review(
         )
 
     old_status = req.approval_status
+    seal_artifact(db, db.get(AssetVersion, req.asset_version_id))
     req.approval_status = ApprovalStatus.IN_REVIEW.value
 
     task = db.get(Task, req.task_id)
@@ -214,7 +249,7 @@ def decide_approval(
             detail=f"Invalid decision '{decision}'",
         )
 
-    req = db.get(ApprovalRequest, request_id)
+    req = _lock_request(db, request_id)
     if req is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
 
@@ -223,6 +258,9 @@ def decide_approval(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Request must be IN_REVIEW to decide; current status is {req.approval_status}",
         )
+
+    if decision == ApprovalStatus.APPROVED.value:
+        read_sealed_artifact(db, db.get(AssetVersion, req.asset_version_id), actor)
 
     old_status = req.approval_status
     req.approval_status = decision
@@ -286,7 +324,7 @@ def release_asset(
             detail="Only HUMAN_DIRECTOR can release approved assets",
         )
 
-    req = db.get(ApprovalRequest, request_id)
+    req = _lock_request(db, request_id)
     if req is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approval request not found")
 
@@ -311,6 +349,8 @@ def release_asset(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Scope mismatch: approved for '{req.approval_scope}', cannot release for '{requested_scope}'",
         )
+
+    read_sealed_artifact(db, db.get(AssetVersion, req.asset_version_id), actor)
 
     old_status = req.approval_status
     req.approval_status = ApprovalStatus.RELEASED.value

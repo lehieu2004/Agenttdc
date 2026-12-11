@@ -21,6 +21,7 @@
 - `CLAUDE.md` — Quy ước dự án và nguyên tắc bất biến cho AI/Claude Code.
 - `decisions/0001-architecture-foundation.md` — ADR nền tảng kiến trúc.
 - `decisions/0002-media-department-pilot-scope.md` — ADR phạm vi Pilot Phòng Media.
+- `decisions/0003-authentication-and-artifact-integrity.md` — ADR đăng nhập & niêm phong file.
 - `docs/01-company-constitution/README.md` — Hiến chương doanh nghiệp AI.
 - `docs/02-organization/organization-design.md` — Ban điều hành, 9 phòng ban, Financial Intelligence Center.
 - `docs/03-product-requirements/prd-media-pilot.md` — PRD Core Platform + Phòng Media.
@@ -34,22 +35,22 @@
 - `infrastructure/docker-compose.yml` — `pgvector/pgvector:pg16` (`5432`) + `rustfs/rustfs:latest` (`9000`/`9001`).
 - `backend/app/db/models.py` — 9 bảng: `departments`, `users`, `tasks`, `asset_versions`, `approval_requests`, `approval_history`, `audit_logs`, `agents`, `agent_runs`.
 - `backend/app/db/seed.py` — Seed phòng ban `MEDIA`, 3 vai trò (`director`, `sysadmin`, `media_agent`) và 3 Agent (`media_strategist`, `media_producer`, `ai_controller_qc`).
-- `backend/app/core/security.py` — RBAC fail-closed (`X-User-Id`), ghi `audit_logs` khi bị từ chối.
-- `backend/app/services/approval_engine.py` — 7 trạng thái, bắt buộc `version_id` + `approval_scope`, tự động `SUPERSEDED` bản cũ, chặn Agent/SystemAdmin tự duyệt.
+- `backend/app/core/security.py` — RBAC fail-closed (token phiên `Authorization: Bearer`, xem ADR-0003), ghi `audit_logs` khi bị từ chối.
+- `backend/app/services/approval_engine.py` — 7 trạng thái, bắt buộc `version_id` + `approval_scope`, tự động `SUPERSEDED` bản cũ, niêm phong file bằng SHA-256 (`artifact_integrity.py`), chặn Agent/SystemAdmin tự duyệt.
 - `backend/app/services/media_pipeline.py` — Sinh Brief/Script/Storyboard (ưu tiên `ANTHROPIC_API_KEY` / `claude-sonnet-4-20250514`, fallback `GEMINI_API_KEY` hoặc mẫu local) → render Pillow + FFmpeg → QC qua `ffprobe`.
 - `backend/app/services/storage_service.py` — Upload/đọc từ RustFS S3 (có fallback local khi test offline).
 - `backend/app/api/routes/` — `auth.py`, `org.py`, `tasks.py`, `approvals.py`, `media.py` (tải về chính thức bị khóa cho tới khi `APPROVED`), `agents.py`, `audit.py`.
 
 ### Frontend Dashboard (`frontend/`)
 - `frontend/src/lib/api.ts` & `frontend/src/app/page.tsx` — Giao diện Next.js gồm:
-  - Chuyển vai trò dev (`Human Director`, `Media Agent`, `System Admin`).
+  - Đăng nhập bằng tài khoản và mật khẩu.
   - Tab **Phòng Media & Approval Center**: tạo task, chạy pipeline, xem trước video/ảnh, duyệt (`APPROVE` / `REVISION_REQUIRED` / `REJECTED`), tải về bản đã duyệt.
   - Tab **Agent Monitoring & Audit Logs**: xem danh sách Agent, lịch sử `agent_runs` và `audit_logs`.
 
 ---
 
 ## 3. Trạng thái kiểm thử đã xác minh
-- **Backend (`backend\.venv\Scripts\pytest.exe -v`):** `6 passed` (`test_health.py`, `test_approval_engine.py`, `test_media_pipeline.py`).
+- **Backend (`backend\.venv\Scripts\pytest.exe -v`):** `21 passed`, gồm test tấn công (`test_approval_bypass.py`) và đăng nhập (`test_auth.py`).
 - **Frontend (`frontend\npm run build`):** Biên dịch thành công (`4/4` static pages).
 
 ---
@@ -60,6 +61,10 @@
    ```powershell
    docker compose -f infrastructure/docker-compose.yml up -d
    cd backend; .\.venv\Scripts\python.exe -m app.db.seed
+   ```
+   Lần đầu, đặt mật khẩu Director (tối thiểu 12 ký tự):
+   ```powershell
+   cd backend; .\.venv\Scripts\python.exe -m app.cli set-password director
    ```
 3. Điền `ANTHROPIC_API_KEY` vào file `.env` ở thư mục gốc (không commit `.env`).
 4. Chạy Backend (`8000`) & Frontend (`3000`):
@@ -74,4 +79,4 @@
 1. Tích hợp API sinh ảnh/audio/video AI thực tế (ngoài kịch bản Claude) vào `media_pipeline.py` nếu cần.
 2. Triển khai **Financial Intelligence Center** (báo cáo tài chính 07:00 `Asia/Ho_Chi_Minh`) và **n8n** scheduling.
 3. Triển khai kênh thông báo **Telegram / Email / Zalo** dẫn link về Dashboard (không tạo luồng duyệt độc lập).
-4. Thay thế dev header `X-User-Id` bằng cơ chế authentication chính thức (JWT/session) trước khi triển khai production.
+4. Xử lý các giới hạn còn lại trong ADR-0003 (audit log bất biến ở DB, HTTPS, 2FA) trước khi triển khai production.
