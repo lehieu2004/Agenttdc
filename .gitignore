@@ -24,3 +24,6 @@ media_artifacts/
 *.log
 .DS_Store
 Thumbs.db
+
+# Video cá nhân (gốc, mẫu, thành phẩm)
+/VIDEO/

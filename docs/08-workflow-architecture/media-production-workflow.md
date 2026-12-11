@@ -31,7 +31,7 @@
 
 | Scope ID | Loại sản phẩm | Tỷ lệ / Định dạng chuẩn | Ghi chú |
 |---|---|---|---|
-| `short_video_vertical` | Video ngắn (TikTok / Reels / Shorts) | `9:16` (1080x1920), `.mp4` (H.264 + AAC) | Cần hook 3 giây đầu, phụ đề rõ ràng. |
+| `short_video_vertical` | Video ngắn (TikTok / Reels / Shorts) | `9:16` (1080x1920), `.mp4` (H.264 + AAC) | Dài trên 60 giây (ADR-0004); hook 3 giây đầu, phụ đề rõ ràng. |
 | `long_video_landscape` | Video dài (YouTube) | `16:9` (1920x1080), `.mp4` (H.264 + AAC) | Cần kịch bản theo chương, thumbnail đi kèm. |
 | `image_poster_thumb` | Hình ảnh / Poster / Thumbnail | `16:9` / `1:1` / `4:5`, `.png` hoặc `.jpg` | Đảm bảo độ nét, text dễ đọc ở kích thước nhỏ. |
 

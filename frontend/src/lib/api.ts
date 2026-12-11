@@ -176,3 +176,23 @@ export async function fetchAssetBlobUrl(
     contentType: res.headers.get("content-type") || blob.type,
   };
 }
+
+export interface ContentItem {
+  date: string;
+  pillar: string;
+  title: string;
+  angle: string;
+  status: "planned" | "ready";
+  script?: { lines: { say: string; show: string }[]; duration_sec: number; caption?: string };
+}
+
+export interface MonthContent {
+  month: string;
+  theme?: string;
+  sheet_url?: string;
+  items: ContentItem[];
+}
+
+export async function fetchMonthContent(token: string, month: string): Promise<MonthContent> {
+  return apiFetch(`/api/content/${month}`, token);
+}

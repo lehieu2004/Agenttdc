@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     s3_secret_key: str = "tdc_s3_dev_password_change_me"
     s3_bucket: str = "tdc-media-assets"
     local_media_dir: str = str(Path(__file__).resolve().parents[2] / "media_artifacts")
+    content_plan_dir: str = str(Path(__file__).resolve().parents[3] / "VIDEO" / "Kế hoạch")
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
     gemini_api_key: str = ""
