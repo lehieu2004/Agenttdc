@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from app.services.artifact_integrity import read_sealed_artifact
 from app.services.audit_service import record_audit_log
 from app.services.media_pipeline import produce_media_asset
 from app.services.storage_service import upload_media_artifact
+from app.services.telegram_service import notify_waiting_approval
 
 router = APIRouter(prefix="/api/media", tags=["media"])
 
@@ -30,6 +31,7 @@ def _guess_media_type(uri: str) -> tuple[str, str]:
 )
 def produce_media_for_task(
     task_id: str,
+    background: BackgroundTasks,
     actor: User = Depends(require_roles(UserRole.AGENT_SERVICE, UserRole.HUMAN_DIRECTOR)),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
@@ -85,6 +87,7 @@ def produce_media_for_task(
         actor=actor,
         note="AI Controller QC passed via ffprobe",
     )
+    background.add_task(notify_waiting_approval, task.title, req.version_id)
     return {"asset_version": asset, "approval_request": req}
 
 

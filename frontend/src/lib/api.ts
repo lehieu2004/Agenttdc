@@ -184,6 +184,21 @@ export interface ContentItem {
   angle: string;
   status: "planned" | "ready";
   script?: { lines: { say: string; show: string }[]; duration_sec: number; caption?: string };
+  script_sha256?: string;
+  hook?: string;
+  why?: string;
+  score?: { total: number; parts?: Record<string, number>; missing?: string };
+  changes?: string[];
+  review?: { status: ScriptDecision; note: string; channel: string } | null;
+}
+
+export type ScriptDecision = "APPROVED" | "REVISION_REQUIRED";
+
+export async function reviewScript(token: string, item: ContentItem, decision: ScriptDecision, note: string): Promise<void> {
+  await apiFetch(`/api/content/${item.date}/review`, token, {
+    method: "POST",
+    body: JSON.stringify({ decision, note, script_sha256: item.script_sha256 }),
+  });
 }
 
 export interface MonthContent {

@@ -34,7 +34,7 @@
 ### Hạ tầng & Backend (`infrastructure/` & `backend/`)
 - `infrastructure/docker-compose.yml` — `pgvector/pgvector:pg16` (`5432`) + `rustfs/rustfs:latest` (`9000`/`9001`).
 - `backend/app/db/models.py` — 9 bảng: `departments`, `users`, `tasks`, `asset_versions`, `approval_requests`, `approval_history`, `audit_logs`, `agents`, `agent_runs`.
-- `backend/app/db/seed.py` — Seed phòng ban `MEDIA`, 3 vai trò (`director`, `sysadmin`, `media_agent`) và 3 Agent (`media_strategist`, `media_producer`, `ai_controller_qc`).
+- `backend/app/db/seed.py` — Seed phòng ban `MEDIA`, 3 vai trò (`admin` — Human Director, `sysadmin`, `media_agent`) và 3 Agent (`media_strategist`, `media_producer`, `ai_controller_qc`).
 - `backend/app/core/security.py` — RBAC fail-closed (token phiên `Authorization: Bearer`, xem ADR-0003), ghi `audit_logs` khi bị từ chối.
 - `backend/app/services/approval_engine.py` — 7 trạng thái, bắt buộc `version_id` + `approval_scope`, tự động `SUPERSEDED` bản cũ, niêm phong file bằng SHA-256 (`artifact_integrity.py`), chặn Agent/SystemAdmin tự duyệt.
 - `backend/app/services/media_pipeline.py` — Sinh Brief/Script/Storyboard (ưu tiên `ANTHROPIC_API_KEY` / `claude-sonnet-4-20250514`, fallback `GEMINI_API_KEY` hoặc mẫu local) → render Pillow + FFmpeg → QC qua `ffprobe`.
@@ -64,7 +64,7 @@
    ```
    Lần đầu, đặt mật khẩu Director (tối thiểu 12 ký tự):
    ```powershell
-   cd backend; .\.venv\Scripts\python.exe -m app.cli set-password director
+   cd backend; .\.venv\Scripts\python.exe -m app.cli set-password admin
    ```
 3. Điền `ANTHROPIC_API_KEY` vào file `.env` ở thư mục gốc (không commit `.env`).
 4. Chạy Backend (`8000`) & Frontend (`3000`):
@@ -78,5 +78,5 @@
 ## 5. Hạng mục tiếp theo cần làm (cho AI tiếp nhận)
 1. Tích hợp API sinh ảnh/audio/video AI thực tế (ngoài kịch bản Claude) vào `media_pipeline.py` nếu cần.
 2. Triển khai **Financial Intelligence Center** (báo cáo tài chính 07:00 `Asia/Ho_Chi_Minh`) và **n8n** scheduling.
-3. Triển khai kênh thông báo **Telegram / Email / Zalo** dẫn link về Dashboard (không tạo luồng duyệt độc lập).
+3. Telegram đã chạy: gợi ý tuần, kịch bản cả tuần, duyệt và sửa kịch bản (ADR-0006, 0007, 0008). Còn lại: thông báo **Email / Zalo**.
 4. Xử lý các giới hạn còn lại trong ADR-0003 (audit log bất biến ở DB, HTTPS, 2FA) trước khi triển khai production.

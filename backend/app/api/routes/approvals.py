@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user, require_roles
-from app.db.models import ApprovalHistory, ApprovalRequest, User, UserRole
+from app.db.models import ApprovalHistory, ApprovalRequest, Task, User, UserRole
 from app.db.session import get_db
 from app.schemas.core import (
     ApprovalHistoryOut,
@@ -13,6 +13,7 @@ from app.schemas.core import (
     SubmitReviewIn,
 )
 from app.services.approval_engine import decide_approval, release_asset, submit_for_review
+from app.services.telegram_service import notify_waiting_approval
 
 router = APIRouter(prefix="/api/approvals", tags=["approvals"])
 
@@ -33,10 +34,13 @@ def list_approvals(
 def submit_approval_request(
     request_id: str,
     payload: SubmitReviewIn,
+    background: BackgroundTasks,
     actor: User = Depends(require_roles(UserRole.AGENT_SERVICE, UserRole.HUMAN_DIRECTOR)),
     db: Session = Depends(get_db),
 ) -> ApprovalRequest:
-    return submit_for_review(db, request_id=request_id, actor=actor, note=payload.note)
+    req = submit_for_review(db, request_id=request_id, actor=actor, note=payload.note)
+    background.add_task(notify_waiting_approval, db.get(Task, req.task_id).title, req.version_id)
+    return req
 
 
 @router.post("/{request_id}/decide", response_model=ApprovalRequestOut)

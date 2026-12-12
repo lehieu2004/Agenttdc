@@ -1,3 +1,4 @@
+import { ContentItem } from "@/lib/api";
 import { viStatus } from "@/lib/vi";
 
 const TONE: Record<string, string> = {
@@ -16,6 +17,11 @@ const TONE: Record<string, string> = {
 
 export function StatusTag({ status }: { status: string }) {
   return <span className={`tag ${TONE[status] ?? ""}`}>{viStatus(status)}</span>;
+}
+
+export function ScriptTag({ item }: { item: ContentItem }) {
+  if (!item.script) return <span className="tag">Kế hoạch</span>;
+  return <StatusTag status={item.review?.status ?? "IN_REVIEW"} />;
 }
 
 // Replace the browser's own (often English) "required field" message.

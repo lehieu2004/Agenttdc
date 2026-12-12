@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { ContentItem, MonthContent } from "@/lib/api";
 import { Prompter } from "./Prompter";
+import { ScriptReview } from "./ScriptReview";
 import { formatDay } from "./ui";
 
 interface Props {
+  token: string;
   content: MonthContent;
   today: string;
   item: ContentItem | null;
   waiting: number;
   onReview: () => void;
+  onDone: (message: string) => Promise<void>;
+  onError: (message: string) => void;
 }
 
-export function TodayView({ content, today, item, waiting, onReview }: Props) {
+export function TodayView({ token, content, today, item, waiting, onReview, onDone, onError }: Props) {
   const [reading, setReading] = useState(false);
   const [copied, setCopied] = useState(false);
   const ready = content.items.filter((i) => i.script).length;
@@ -30,7 +34,7 @@ export function TodayView({ content, today, item, waiting, onReview }: Props) {
         {!item ? (
           <div className="stack">
             <h2>Chưa có kịch bản sắp tới</h2>
-            <p className="muted">AI giao kịch bản lúc 07:00 mỗi ngày khi ứng dụng Claude đang mở.</p>
+            <p className="muted">Tối Thứ Bảy AI gửi gợi ý, 18:00 Chủ nhật viết xong kịch bản cả tuần.</p>
           </div>
         ) : (
           <>
@@ -49,7 +53,10 @@ export function TodayView({ content, today, item, waiting, onReview }: Props) {
                   <button className="btn" onClick={copy}>{copied ? "Đã sao chép" : "Sao chép lời thoại"}</button>
                 </div>
               ) : (
-                <p className="muted">{item.angle}. Kịch bản sẽ có lúc 07:00 ngày quay.</p>
+                <>
+                  {item.hook && <p>Mở đầu: “{item.hook}”</p>}
+                  <p className="muted">{item.why || item.angle}. Kịch bản cả tuần được viết lúc 18:00 Chủ nhật.</p>
+                </>
               )}
             </div>
             {lines.map((line, i) => (
@@ -63,6 +70,7 @@ export function TodayView({ content, today, item, waiting, onReview }: Props) {
       </section>
 
       <aside className="stack">
+        {item?.script && <ScriptReview key={item.script_sha256} token={token} item={item} onDone={onDone} onError={onError} />}
         {waiting > 0 && (
           <section className="panel stack">
             <h2 className="num">{waiting} sản phẩm chờ duyệt</h2>

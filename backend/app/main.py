@@ -1,12 +1,25 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.routes import agents, approvals, audit, auth, content, media, org, tasks
 from app.core.config import settings
-from app.db.session import engine
+from app.db.session import SessionLocal, engine
+from app.services import telegram_bot
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    stop_bot = telegram_bot.start(SessionLocal)
+    yield
+    stop_bot.set()
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version="0.3.0",
     description="Modular Monolith Core Platform & Media Pilot API",

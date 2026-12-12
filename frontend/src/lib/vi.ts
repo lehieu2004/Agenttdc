@@ -65,6 +65,9 @@ const ACTION: Record<string, string> = {
   DIRECTOR_CREATION_BLOCKED: "Chặn tạo tài khoản Giám đốc",
   USER_CREATED: "Tạo tài khoản",
   DEPARTMENT_CREATED: "Tạo phòng ban",
+  SCRIPT_APPROVED: "Duyệt kịch bản",
+  SCRIPT_REVISION_REQUIRED: "Yêu cầu sửa kịch bản",
+  USERNAME_CHANGED: "Đổi tên đăng nhập",
 };
 
 const RESOURCE: Record<string, string> = {
@@ -74,6 +77,7 @@ const RESOURCE: Record<string, string> = {
   approval_request: "Yêu cầu duyệt",
   department: "Phòng ban",
   endpoint: "Chức năng",
+  script: "Kịch bản",
 };
 
 const SCREEN_ERRORS: [RegExp, string][] = [
@@ -87,6 +91,7 @@ const SCREEN_ERRORS: [RegExp, string][] = [
   [/must be APPROVED|unless APPROVED/i, "Sản phẩm chưa được duyệt."],
   [/Scope mismatch/i, "Sản phẩm không được duyệt cho định dạng này."],
   [/Unsupported media scope/i, "Định dạng sản phẩm không được hỗ trợ."],
+  [/Script changed/i, "Kịch bản vừa được viết lại. Hãy tải lại trang và đọc bản mới."],
   [/not found/i, "Không tìm thấy dữ liệu."],
   [/Failed to fetch|NetworkError/i, "Không kết nối được máy chủ. Hãy kiểm tra cửa sổ backend."],
 ];

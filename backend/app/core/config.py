@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
     gemini_api_key: str = ""
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    dashboard_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(
         env_file="../.env",

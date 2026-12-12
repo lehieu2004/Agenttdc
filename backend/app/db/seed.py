@@ -17,7 +17,7 @@ def init_and_seed() -> dict[str, str]:
             db.flush()
 
         baseline_users = [
-            ("director", "Human Director", UserRole.HUMAN_DIRECTOR.value, None),
+            ("admin", "Human Director", UserRole.HUMAN_DIRECTOR.value, None),
             ("sysadmin", "System Admin", UserRole.SYSTEM_ADMIN.value, None),
             ("media_agent", "Media Production Agent", UserRole.AGENT_SERVICE.value, dept.id),
         ]

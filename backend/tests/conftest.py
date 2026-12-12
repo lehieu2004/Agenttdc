@@ -21,6 +21,7 @@ def client_and_actors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(settings, "s3_endpoint", "http://127.0.0.1:1")
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "telegram_bot_token", "")  # never message a real person
 
     engine = create_engine(
         "sqlite://",

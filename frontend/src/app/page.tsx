@@ -12,6 +12,7 @@ import {
   ApiError,
   ApprovalRequest,
   AuditLogInfo,
+  ContentItem,
   CurrentUser,
   Department,
   fetchAgentRuns,
@@ -140,6 +141,8 @@ export default function HomePage() {
   const waiting = data.approvals.filter((r) => r.approval_status === "IN_REVIEW").length;
   // Today's item, or the next one when today has none.
   const shownItem = data.content.items.find((i) => (openDate ? i.date === openDate : i.date >= today)) ?? null;
+  const pendingScripts = data.content.items.filter((i) => i.script && !i.review && i.date >= today);
+  const toReview = waiting + pendingScripts.length;
   const viewName = VIEWS.find((v) => v.id === view)?.name;
 
   const go = (id: ViewId) => {
@@ -148,6 +151,11 @@ export default function HomePage() {
     setSuccess("");
     setError("");
     refresh(token);
+  };
+
+  const openScript = (item: ContentItem) => {
+    setOpenDate(item.date);
+    setView("today");
   };
 
   const onDone = async (message: string) => {
@@ -168,7 +176,7 @@ export default function HomePage() {
           {VIEWS.map((v) => (
             <button key={v.id} aria-current={view === v.id ? "page" : undefined} onClick={() => go(v.id)}>
               {v.name}
-              {v.id === "review" && waiting > 0 && <span className="count num">{waiting}</span>}
+              {v.id === "review" && toReview > 0 && <span className="count num">{toReview}</span>}
             </button>
           ))}
         </nav>
@@ -193,18 +201,26 @@ export default function HomePage() {
         {error && <div className="notice bad" role="alert">{error}</div>}
         {success && <div className="notice good" role="status">{success}</div>}
 
-        {view === "today" && <TodayView content={data.content} today={today} item={shownItem} waiting={waiting} onReview={() => go("review")} />}
+        {view === "today" && <TodayView token={token} content={data.content} today={today} item={shownItem} waiting={waiting} onReview={() => go("review")} onDone={onDone} onError={onError} />}
         {view === "plan" && (
           <PlanView
             content={data.content}
             today={today}
-            onOpen={(item) => {
-              setOpenDate(item.date);
-              setView("today");
-            }}
+            onOpen={openScript}
           />
         )}
-        {view === "review" && <ReviewView token={token} user={data.user} approvals={data.approvals} tasks={data.tasks} onDone={onDone} onError={onError} />}
+        {view === "review" && (
+          <div className="stack">
+            {pendingScripts.length > 0 && (
+              <>
+                <h2>Kịch bản chờ duyệt</h2>
+                <PlanView content={{ ...data.content, items: pendingScripts }} today={today} onOpen={openScript} />
+                <h2>Video và hình ảnh</h2>
+              </>
+            )}
+            <ReviewView token={token} user={data.user} approvals={data.approvals} tasks={data.tasks} onDone={onDone} onError={onError} />
+          </div>
+        )}
         {view === "produce" && (
           <ProduceView
             token={token}
