@@ -1,0 +1,9 @@
+[
+  {"hm": "NT", "ky_hieu": "0", "ten": "Nền tảng chung", "mo_ta": "Duyệt, đăng nhập, Bảng điều khiển, Telegram", "tinh_trang": "Đang chạy", "tiep_theo": "Thông báo qua Email, Zalo; tăng bảo mật trước khi đưa lên mạng"},
+  {"hm": "A", "ky_hieu": "A", "ten": "Dữ liệu thị trường", "mo_ta": "Thu giá cà phê, xác minh, bản tin tuần", "tinh_trang": "Đang chạy thật", "tiep_theo": "Chạy thật 2 tuần để nghiệm thu; chờ ICO trả lời; làm trang xem số liệu"},
+  {"hm": "B", "ky_hieu": "B", "ten": "Biên tập nội dung", "mo_ta": "Ý tưởng tuần, chuốt kịch bản, sổ tay", "tinh_trang": "Sắp chạy thật", "tiep_theo": "Khởi động lại máy chủ; thứ Hai 14/12 chuyển 4 lịch sang đọc sổ tay"},
+  {"hm": "C", "ky_hieu": "C", "ten": "Dựng video", "mo_ta": "Dựng từ cảnh quay của Director bằng máy", "tinh_trang": "Chờ duyệt thiết kế", "tiep_theo": "Director duyệt ADR-0012 và bộ tiêu chuẩn dựng, rồi mới viết mã"},
+  {"hm": "D", "ky_hieu": "D", "ten": "Kiểm duyệt", "mo_ta": "Kiểm tra kỹ thuật, nội dung, số liệu, câu cấm", "tinh_trang": "Chưa bắt đầu", "tiep_theo": "Viết thiết kế sau khi Agent C dựng được video đầu tiên"},
+  {"hm": "E", "ky_hieu": "E", "ten": "Học hỏi", "mo_ta": "Rút quy tắc phong cách từ các lần sửa", "tinh_trang": "Chưa bắt đầu", "tiep_theo": "Viết thiết kế; cần khoảng 4 tuần dữ liệu sửa kịch bản"},
+  {"hm": "BC", "ky_hieu": "07", "ten": "Báo cáo tài chính 07:00", "mo_ta": "Bản tin tài chính mỗi sáng", "tinh_trang": "Chưa bắt đầu", "tiep_theo": "Làm sau khi Agent A chạy ổn định 2 tuần"}
+]
