@@ -108,14 +108,18 @@ def _print(value) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2))
 
 
+READ_ONLY_MARKET_COMMANDS = {"market-facts", "market-attention", "market-sources"}
+
+
 def _market_command(db, args) -> None:
     from pathlib import Path
 
     from app.market import bulletin, catalog, collector, query
 
     today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
-    catalog.sync_catalog(db)
-    bulletin.sync_approvals(db)
+    if args.command not in READ_ONLY_MARKET_COMMANDS:  # reading the store never writes to it
+        catalog.sync_catalog(db)
+        bulletin.sync_approvals(db)
     if args.command == "market-collect":
         _print(collector.collect(db, today=today))
     elif args.command == "market-facts":

@@ -53,7 +53,13 @@ Director đồng ý toàn bộ đề xuất ở mục 9 của PRD:
 - Bộ đọc ICO (`readers/ico.py`) và Hải quan (`readers/customs.py`), thư viện `pypdf`.
 - 3 tác vụ Windows Task Scheduler (thư mục `TDC`): thu thập 07:30 và 17:30 thứ Hai–Sáu, bản tin 17:00 thứ Sáu.
 - **Director chốt:** mở nguồn Hải quan ở mức `DUOC_DANG_CONG_KHAI`, ghi nguồn "Cục Hải quan". Trạng thái đổi khi Director chạy lệnh `market-source-terms` (cần mật khẩu Director).
-- Cập nhật các lịch của Agent B để đọc kho thay vì tự tìm số liệu (thuộc phiên Agent B).
+- ~~Cập nhật các lịch của Agent B để đọc kho~~: đã làm 2026-12-12, xem mục "Nối với Agent B".
+
+## Nối với Agent B (2026-12-12, theo yêu cầu Director)
+- Cả 4 lịch viết kịch bản trong ứng dụng Claude (`tdc-goi-y-tuan`, `tdc-kich-ban-tuan`, `tdc-kich-ban-hang-ngay`, `tdc-sua-kich-ban-moi-gio`) có thêm mục "KHO SỐ LIỆU ĐÃ XÁC MINH": đọc kho bằng `python -m app.cli market-facts --since <60 ngày trước>` trước khi tìm trên web.
+- Số lấy từ kho: nêu nguồn theo câu dẫn soạn sẵn, ghi `fact_id` vào `sources` và `[F:id]` vào cột Nguồn số liệu của Sheet. Số có cờ chỉ dùng nội bộ thì không đưa vào video.
+- Giai đoạn chuyển tiếp: kho còn ít số, nên vẫn được tìm trên web khi kho thiếu, nhưng phải ghi "chưa qua kho" và cảnh báo trong phần cần bổ sung để Director kiểm tra. Khi kho đủ, có thể chuyển sang chỉ dùng số trong kho (tiêu chí 13 của PRD).
+- Lệnh `market-facts`, `market-attention`, `market-sources` chỉ đọc, không ghi gì vào cơ sở dữ liệu, đúng quy định "không sửa cơ sở dữ liệu" trong các lịch đó.
 
 ## Hệ quả
 - Không viết code cho tới khi Director chốt ADR này (và các điểm liên quan của ADR-0009).

@@ -548,3 +548,25 @@ def test_unexpected_layouts_give_no_numbers() -> None:
 
     assert read_icip("Some other PDF\n1-Dec 1.00 2.00 3.00 4.00 5.00", "COFFEE", {"ico_composite_price"}) == []
     assert read_table(CUSTOMS_HALF.replace("Sơ bộ", "Chính thức"), {"Cà phê": "COFFEE"}, "r") == []
+
+
+def test_reading_the_store_writes_nothing(env, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    """Agent B's schedules must not change the database; market-facts only reads."""
+    from types import SimpleNamespace
+
+    from app import cli
+    from app.market import catalog
+
+    db, users, web = env
+    allow(db, users, "MXV")
+    collector.collect(db, web.fetcher(), today=date(2026, 12, 9))
+
+    def refuse(*_a, **_kw):
+        raise AssertionError("a read-only command tried to write")
+
+    monkeypatch.setattr(catalog, "sync_catalog", refuse)
+    monkeypatch.setattr(bulletin, "sync_approvals", refuse)
+    args = SimpleNamespace(command="market-facts", commodity="ROBUSTA", metric=None, since="2026-10-01")
+    cli._market_command(db, args)
+    rows = json.loads(capsys.readouterr().out)
+    assert rows[0]["citation"].startswith("theo MXV") and not db.dirty and not db.new

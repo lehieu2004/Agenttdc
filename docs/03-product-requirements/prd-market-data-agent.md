@@ -291,7 +291,7 @@ Các mục sau cần kiểm tra bằng trình duyệt hoặc hỏi trực tiếp
 | Hải quan | ✅ `readers/customs.py`: dò tệp PDF sơ bộ theo kỳ nửa tháng và theo tháng bằng quy luật tên tệp (trang Hải quan không có danh mục đọc được bằng máy), đọc lượng và trị giá xuất khẩu cà phê. Chạy thử 2026-12-12: tìm đúng 3 tệp tháng 11/2026 với 21 lần hỏi. Nguồn vẫn khóa chờ Director mở |
 | USDA | ❌ Không tự động được từ máy này: fas.usda.gov trả lỗi 403 cho chương trình, apps.fas.usda.gov không phân giải được tên miền (2026-12-12). Không tìm cách vượt chặn |
 | Đọc PDF | ✅ Đã cài `pypdf` 7.3.1 vào môi trường backend và thêm vào `requirements.txt` |
-| Lệnh cho Agent B | ✅ `python -m app.cli market-facts` |
+| Lệnh cho Agent B | ✅ `python -m app.cli market-facts` (chỉ đọc). Cả 4 lịch viết kịch bản đã được nối để đọc kho trước khi tìm trên web (2026-12-12); số lấy từ web phải ghi "chưa qua kho" |
 | Bản tin tuần, nộp Approval Engine, Telegram | ✅ `bulletin.py`, lệnh `market-bulletin`. Không có khóa Claude API thì bản tin chỉ có phần dữ kiện |
 | Đổi trạng thái điều khoản nguồn | ✅ chỉ Director, lệnh `market-source-terms` hỏi mật khẩu Director |
 | Đặt lịch chạy | ✅ 3 tác vụ trong Windows Task Scheduler, thư mục `TDC`: thu thập 07:30 và 17:30 thứ Hai–Sáu (`backend/scripts/market-collect.cmd`); thu thập rồi soạn bản tin 17:00 thứ Sáu (`market-bulletin.cmd`). Nhật ký ở `backend/logs/`. Tác vụ chỉ chạy khi máy bật và người dùng đã đăng nhập |
