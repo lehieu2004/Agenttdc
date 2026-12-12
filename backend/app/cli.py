@@ -5,6 +5,15 @@
     python -m app.cli script-feedback    list the scripts the Director wants rewritten
     python -m app.cli content-inputs     list the ideas the Director sent for next week
 
+Content editor agent, Agent B (ADR-0011):
+    python -m app.cli script-history --since 2026-12-01
+                                                     the Director's edits as before/after pairs, JSON
+    python -m app.cli script-sheet-edit --file sheet.json
+                                                     save the Director's edits made on the Google Sheet
+    python -m app.cli script-check --date 2026-12-14 problems with a script before sending (reads only)
+    python -m app.cli content-run --job tdc-kich-ban-tuan --status THANH_CONG --summary "..."
+                                                     show one run of a schedule on the Dashboard
+
 Market data agent (ADR-0010):
     python -m app.cli market-collect                 collect from allowed sources and verify
     python -m app.cli market-facts --commodity ROBUSTA --since 2026-12-01
@@ -31,7 +40,8 @@ from app.db.models import User, UserRole
 from app.market.models import TermsStatus
 from app.db.session import Base, SessionLocal, engine
 from app.services.auth_service import create_session, set_password
-from app.services.script_service import inputs_for_week, scripts_to_rewrite
+from app.services import script_history
+from app.services.script_service import inputs_for_week, is_day, scripts_to_rewrite
 
 
 def main() -> None:
@@ -45,6 +55,16 @@ def main() -> None:
     commands.add_parser("script-feedback", help="List scripts to rewrite, as JSON")
     inputs = commands.add_parser("content-inputs", help="List the Director's ideas for a week, as JSON")
     inputs.add_argument("--week", help="Its Monday, e.g. 2026-12-14. Default: the coming Monday")
+    hist = commands.add_parser("script-history", help="The Director's script edits as before/after pairs")
+    hist.add_argument("--since", required=True, help="First script date, e.g. 2026-12-01")
+    sheet = commands.add_parser("script-sheet-edit", help="Save the Director's edits made on the Sheet")
+    sheet.add_argument("--file", required=True, help='JSON file: [{"date": "2026-12-14", "text": "..."}]')
+    check = commands.add_parser("script-check", help="Problems with a day's script, as JSON")
+    check.add_argument("--date", required=True)
+    run = commands.add_parser("content-run", help="Record one run of a content schedule")
+    run.add_argument("--job", required=True, choices=script_history.JOBS)
+    run.add_argument("--status", required=True, choices=sorted(script_history.RUN_STATUSES))
+    run.add_argument("--summary", required=True)
     commands.add_parser("market-collect", help="Collect market data from allowed sources")
     facts = commands.add_parser("market-facts", help="Facts that may be quoted, as JSON")
     facts.add_argument("--commodity")
@@ -71,6 +91,9 @@ def main() -> None:
         if args.command == "script-feedback":
             today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
             print(json.dumps(scripts_to_rewrite(db, today), ensure_ascii=False, indent=2))
+            return
+        if args.command in ("script-history", "script-sheet-edit", "script-check", "content-run"):
+            _content_command(db, args)
             return
         if args.command.startswith("market-"):
             _market_command(db, args)
@@ -106,6 +129,30 @@ def main() -> None:
 
 def _print(value) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def _content_command(db, args) -> None:
+    from pathlib import Path
+
+    if args.command == "script-history":
+        if not is_day(args.since):
+            sys.exit("--since phải có dạng 2026-12-01.")
+        _print(script_history.history(db, args.since))
+    elif args.command == "script-sheet-edit":
+        rows = json.loads(Path(args.file).read_text(encoding="utf-8-sig"))
+        if not isinstance(rows, list):
+            sys.exit('Tệp phải là danh sách [{"date": ..., "text": ...}].')
+        _print(script_history.record_sheet_edits(db, rows))
+    elif args.command == "script-check":
+        if not is_day(args.date):
+            sys.exit("--date phải có dạng 2026-12-14.")
+        result = script_history.check_script(db, args.date)
+        _print(result)
+        if not result["ok"]:
+            sys.exit(1)
+    else:
+        run = script_history.record_run(db, job=args.job, status=args.status, summary=args.summary)
+        print(f"Đã ghi lần chạy {run.status} lên Bảng điều khiển.")
 
 
 READ_ONLY_MARKET_COMMANDS = {"market-facts", "market-attention", "market-sources"}

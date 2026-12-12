@@ -23,7 +23,7 @@ Director đã trao đổi với ChatGPT về một phòng AI Agent Marketing đ�
 5. Giữ lịch tuần hiện có (ADR-0008) cho tới khi Director quyết định khác.
 
 ## Thứ tự triển khai đề xuất
-1. Lưu bản trước và bản sau cho mỗi lần Director sửa kịch bản. Hiện `script_reviews` chỉ lưu ghi chú và mã băm, nên đây là điều kiện để học phong cách.
+1. Lưu bản trước và bản sau cho mỗi lần Director sửa kịch bản. Hiện `script_reviews` chỉ lưu ghi chú và mã băm, nên đây là điều kiện để học phong cách. **Đã làm 2026-12-12, xem ADR-0011.**
 2. Viết bộ tiêu chuẩn dựng TDC và danh sách câu cấm (Director chốt nội dung).
 3. Agent A với 3–4 nguồn đầu tiên.
 4. Agent E và kho quy tắc.

@@ -13,6 +13,17 @@ from app.main import app
 from app.services.auth_service import create_session
 
 
+@pytest.fixture(autouse=True)
+def no_real_database_from_notify(monkeypatch: pytest.MonkeyPatch) -> None:
+    """app.notify saves sent scripts in the database; tests must never reach the real one."""
+    from app import notify
+
+    def unavailable():
+        raise RuntimeError("no database in tests")
+
+    monkeypatch.setattr(notify, "open_db", unavailable)
+
+
 @pytest.fixture()
 def client_and_actors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """API client on an in-memory DB and offline local storage, with one user per role."""

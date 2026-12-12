@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.db.models import ContentInput, ScriptReview, User, UserRole
+from app.db.models import ContentInput, ScriptReview, ScriptVersion, User, UserRole
 from app.services.audit_service import record_audit_log
 
 APPROVED = "APPROVED"
@@ -44,6 +44,54 @@ def find_item(plan: dict[str, Any] | None, day: str) -> dict[str, Any] | None:
 def script_hash(item: dict[str, Any]) -> str:
     content = json.dumps([item["title"], item["script"]], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(content.encode()).hexdigest()
+
+
+# Fields that say when or how a version was sent or judged, not what it says.
+VOLATILE_FIELDS = {"notified_at", "notified_sha256", "review", "script_sha256"}
+
+
+def handbook_sha256() -> str | None:
+    """Hash of the editing handbook the schedules follow, if it exists."""
+    path = Path(settings.content_handbook_path)
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def record_version(
+    db: Session,
+    item: dict[str, Any],
+    *,
+    captured_on: str,
+    sha256: str | None = None,
+    origin: str = "AI",
+    previous_sha256: str | None = None,
+) -> bool:
+    """Keep the full text of a script version, once. True if it was new. The caller commits."""
+    sha256 = sha256 or script_hash(item)
+    day = item["date"]
+    exists = db.scalar(
+        select(ScriptVersion.id).where(ScriptVersion.script_date == day, ScriptVersion.script_sha256 == sha256)
+    )
+    if exists or any(
+        isinstance(o, ScriptVersion) and (o.script_date, o.script_sha256) == (day, sha256) for o in db.new
+    ):
+        return False
+    content = {k: v for k, v in item.items() if k not in VOLATILE_FIELDS}
+    db.add(
+        ScriptVersion(
+            script_date=day,
+            script_sha256=sha256,
+            origin=origin,
+            captured_on=captured_on,
+            title=str(item.get("title", "")),
+            content=json.dumps(content, ensure_ascii=False),
+            previous_sha256=previous_sha256,
+            handbook_sha256=handbook_sha256(),
+        )
+    )
+    return True
 
 
 def latest_review(db: Session, day: str, sha256: str) -> ScriptReview | None:
@@ -86,8 +134,12 @@ def review_script(
     if len(sha256) < SHORT_HASH or not current.startswith(sha256):
         raise ScriptReviewError("Script changed since it was read")
 
+    # The exact words the Director judged, saved in the same commit as the decision (ADR-0011).
+    is_new_version = record_version(db, item, captured_on="REVIEW", sha256=current)
     previous = latest_review(db, day, current)
     if previous and (previous.status, previous.note) == (status, note):
+        if is_new_version:
+            db.commit()
         return item  # pressed twice
     db.add(
         ScriptReview(
@@ -144,7 +196,7 @@ def inputs_for_week(db: Session, monday: date) -> list[dict[str, str]]:
     rows = db.scalars(
         select(ContentInput).where(ContentInput.week_start == monday.isoformat()).order_by(ContentInput.received_at)
     )
-    return [{"received_at": r.received_at.isoformat(timespec="minutes"), "text": r.text} for r in rows]
+    return [{"id": r.id, "received_at": r.received_at.isoformat(timespec="minutes"), "text": r.text} for r in rows]
 
 
 def is_day(value: str) -> bool:

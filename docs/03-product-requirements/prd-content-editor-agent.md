@@ -186,3 +186,9 @@ Trước khi sửa lịch, lưu bản sao nội dung cũ của từng lịch tro
 | ✅3 | Duyệt toàn bộ thiết kế, gồm thêm trường vào tệp kế hoạch trong `VIDEO/` và lệnh tự kiểm tra 3.6 | **Duyệt cả 6 phần** |
 | ✅4 | Thời điểm áp dụng | **Như mục 4** |
 | — | Danh sách câu cấm và câu lưu ý cuối video | Không chặn Agent B: sổ tay để sẵn mục, Director chốt sau (mục 11 điểm 9 tài liệu Marketing) |
+
+---
+
+## 7. Hiện trạng triển khai (2026-12-12)
+
+Xem mục "Đã triển khai" và "Chưa làm" của [ADR-0011](../../decisions/0011-content-editor-agent.md). Tóm tắt: phần mã của 6 phần đã xong và có bài kiểm tra; 4 lịch sẽ chuyển sang sổ tay từ thứ Hai 14/12.

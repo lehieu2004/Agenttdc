@@ -25,6 +25,7 @@ from app.services.script_service import (
     is_day,
     load_plan,
     plan_path,
+    record_version,
     script_hash,
     week_days,
 )
@@ -114,6 +115,25 @@ def format_script(item: dict, sheet_url: str) -> str:
     return f"{text}\n\nGoogle Sheet: {sheet_url}" if sheet_url else text
 
 
+def open_db():
+    """A database session. Replaced in tests so they never touch the real database."""
+    from app.db.session import Base, SessionLocal, engine
+
+    Base.metadata.create_all(bind=engine, tables=[Base.metadata.tables["script_versions"]])
+    return SessionLocal()
+
+
+def remember_sent(item: dict) -> None:
+    """Keep the full text of the version just sent (ADR-0011). Sending never fails because of this:
+    if the database is down, the version is still saved when the Director presses a button."""
+    try:
+        with open_db() as db:
+            if record_version(db, item, captured_on="SENT"):
+                db.commit()
+    except Exception as exc:  # noqa: BLE001 - the message is already sent
+        print(f"Chưa lưu được bản vừa gửi vào lịch sử ({type(exc).__name__}).", file=sys.stderr)
+
+
 def send_day(day: str, force: bool = False) -> bool:
     """Send a day's script with approval buttons. False if this version was already sent."""
     plan = load_plan(day[:7])
@@ -134,6 +154,7 @@ def send_day(day: str, force: bool = False) -> bool:
     item["notified_sha256"] = sha256
     item["notified_at"] = datetime.now(VN).isoformat(timespec="seconds")
     plan_path(day[:7]).write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    remember_sent(item)
     return True
 
 
@@ -162,6 +183,57 @@ def send_script(force: bool, day: str | None = None) -> None:
     print("Đã gửi kịch bản qua Telegram." if sent else "Kịch bản này đã gửi rồi.")
 
 
+# Fields an idea has had since ADR-0011, besides title, hook, angle and why.
+IDEA_FIELDS = ("evidence", "key_points", "duration_target_sec")
+MISSING = "(thiếu)"
+
+
+def format_short_idea(n: int, day: str, item: dict) -> str:
+    """An idea written before ADR-0011."""
+    block = f"{n}. {_vi_date(day)} • {item.get('pillar', '')}\n{item['title']}"
+    if item.get("hook"):
+        block += f"\nMở đầu: \"{item['hook']}\""
+    if item.get("why"):
+        block += f"\nVì sao tuần này: {item['why']}"
+    return block
+
+
+def _evidence_line(e: dict | str) -> str:
+    if not isinstance(e, dict):
+        return f"- {e}"
+    line = f"- {e.get('text', '')}".rstrip()
+    where = ", ".join(str(e[k]) for k in ("source", "date") if e.get(k))
+    if where:
+        line += f" ({where})"
+    if e.get("fact_id"):
+        line += f" [F:{e['fact_id']}]"
+    elif e.get("source") or e.get("url"):
+        line += " ⚠️ chưa qua kho"
+    return line
+
+
+def format_idea(n: int, day: str, item: dict) -> str:
+    """An idea with the 7 parts the Director needs to choose (ADR-0011). Missing parts are shown."""
+    def value(key: str) -> str:
+        v = item.get(key)
+        return str(v).strip() if v not in (None, "", []) else MISSING
+
+    evidence = item.get("evidence") or []
+    points = [str(p) for p in item.get("key_points") or [] if str(p).strip()]
+    duration = item.get("duration_target_sec")
+    lines = [
+        f"{n}. {_vi_date(day)} • {item.get('pillar', '')}",
+        f"📌 {value('title')}",
+        f"Mở đầu: \"{item['hook']}\"" if item.get("hook") else f"Mở đầu: {MISSING}",
+        "Số liệu căn cứ:" + ("\n" + "\n".join(_evidence_line(e) for e in evidence) if evidence else f" {MISSING}"),
+        f"Góc khai thác: {value('angle')}",
+        "Ý chính:" + ("\n" + "\n".join(f"- {p}" for p in points) if points else f" {MISSING}"),
+        f"Thời lượng: khoảng {duration} giây" if duration else f"Thời lượng: {MISSING}",
+        f"Vì sao tuần này: {value('why')}",
+    ]
+    return "\n".join(lines)
+
+
 def send_ideas(start: str | None) -> None:
     """Send next week's suggestions and ask for the Director's ideas."""
     _require_telegram()
@@ -170,16 +242,12 @@ def send_ideas(start: str | None) -> None:
     items = [(d, find_item(load_plan(d[:7]), d)) for d in days]
     if not any(item for _, item in items):
         sys.exit("Tuần này chưa có gợi ý.")
-    blocks = []
-    for n, (day, item) in enumerate(items, 1):
-        if item is None:
-            continue
-        block = f"{n}. {_vi_date(day)} • {item.get('pillar', '')}\n{item['title']}"
-        if item.get("hook"):
-            block += f"\nMở đầu: \"{item['hook']}\""
-        if item.get("why"):
-            block += f"\nVì sao tuần này: {item['why']}"
-        blocks.append(block)
+    full = any(any(k in (item or {}) for k in IDEA_FIELDS) for _, item in items)
+    blocks = [
+        (format_idea if full else format_short_idea)(n, day, item)
+        for n, (day, item) in enumerate(items, 1)
+        if item is not None
+    ]
     sunday = monday - timedelta(days=1)
     send_message(
         f"💡 Gợi ý video tuần {monday:%d/%m}–{monday + timedelta(days=6):%d/%m}\n\n"

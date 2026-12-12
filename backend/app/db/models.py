@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import StrEnum
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -173,6 +173,43 @@ class ScriptReview(Base):
     channel: Mapped[str] = mapped_column(String(16), nullable=False)
     decided_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class ScriptVersion(Base):
+    """The full text of one version of a daily script, kept forever (ADR-0011).
+
+    Saved by code, never by the AI: when the Director decides on a version, when a version is sent
+    on Telegram, and when the Director edits the words on the Google Sheet. Feeds Agent E.
+    """
+
+    __tablename__ = "script_versions"
+    __table_args__ = (UniqueConstraint("script_date", "script_sha256", name="uq_script_version"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    script_date: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    script_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False)  # AI or DIRECTOR_SHEET
+    captured_on: Mapped[str] = mapped_column(String(16), nullable=False)  # REVIEW, SENT or SHEET
+    title: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)  # JSON of the plan item
+    previous_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    handbook_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AppendOnlyError(Exception):
+    """A row that is kept forever was about to be changed or deleted."""
+
+
+def _forbid(action: str):
+    def _listener(_mapper, _conn, target) -> None:
+        raise AppendOnlyError(f"{type(target).__name__} is append-only; {action} is not allowed")
+
+    return _listener
+
+
+event.listen(ScriptVersion, "before_update", _forbid("update"))
+event.listen(ScriptVersion, "before_delete", _forbid("delete"))
 
 
 class ContentInput(Base):

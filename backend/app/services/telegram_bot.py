@@ -76,7 +76,7 @@ def _decide(db: Session, day: str, sha256: str, status: str, note: str = "") -> 
     if status == APPROVED:
         send_message(f"✅ Đã duyệt kịch bản {_vi_day(day)}: {item['title']}")
     else:
-        send_message(f"✏️ Đã ghi yêu cầu sửa kịch bản {_vi_day(day)}. AI sẽ sửa trong khoảng 1 giờ (từ 7h đến 21h) và gửi lại bạn duyệt.")
+        send_message(f"✏️ Đã ghi yêu cầu sửa kịch bản {_vi_day(day)}. AI sẽ sửa trong khoảng 1 giờ (từ 7:30 đến 23:30) và gửi lại bạn duyệt.")
     return True
 
 

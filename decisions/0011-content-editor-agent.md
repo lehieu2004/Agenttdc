@@ -27,6 +27,21 @@ Agent B đang chạy bằng 4 lịch trong ứng dụng Claude (ADR-0008). Kiể
 3. **Director sửa ở cả hai nơi:** trên Google Sheet khi ngồi máy tính, trên bot Telegram khi dùng điện thoại. Vì vậy thêm việc ghi lại lần sửa trên Sheet: lịch sửa mỗi giờ đọc cột lời thoại, thấy khác tệp kế hoạch thì lưu bản của Director qua lệnh `script-sheet-edit` (mã ghi, không nhờ AI tự giác), cập nhật tệp kế hoạch theo bản của Director và gửi lại để Director bấm Duyệt đúng bản sẽ quay (duyệt vẫn gắn mã băm, ADR-0007).
 4. **Thời điểm:** phần lưu bản trước và bản sau chạy trước 18:00 Chủ nhật 13/12; sổ tay, mẫu ý tưởng mới, ghi lần chạy, tự kiểm tra và ghi lần sửa trên Sheet áp dụng cho các lịch từ thứ Hai 14/12.
 
+## Đã triển khai (2026-12-12)
+- Bảng `script_versions` (chỉ thêm; sửa, xóa bị chặn trong mã) — `backend/app/db/models.py`.
+- Lưu bản Director vừa quyết định cùng lần ghi quyết định (`script_service.review_script`); lưu bản vừa gửi Telegram (`app/notify.py`, gửi vẫn chạy khi cơ sở dữ liệu tắt).
+- `backend/app/services/script_history.py` và các lệnh: `script-history`, `script-sheet-edit` (nhận ngày dạng 12/12/2026 như Sheet hiển thị), `script-check`, `content-run`. `content-inputs` in thêm `id`.
+- Agent `content_editor` (seed và tự tạo ở lần ghi chạy đầu tiên), không có quyền duyệt.
+- Tin gợi ý tuần đủ 7 phần, phần thiếu ghi "(thiếu)"; tệp kế hoạch cũ vẫn gửi như trước.
+- Sổ tay `docs/06-content/so-tay-bien-tap.md` phiên bản 1, kèm danh sách câu cấm **tạm thời**.
+- Sửa câu Telegram "sửa từ 7h đến 21h" thành "7:30 đến 23:30" cho khớp lịch.
+- 24 bài kiểm tra mới (`backend/tests/test_content_editor.py`); toàn bộ 113 bài đạt.
+
+## Chưa làm
+- **4 lịch chưa chuyển sang sổ tay** (theo lịch Director chọn: từ thứ Hai 14/12, sau đợt Chủ nhật). Nội dung mới soạn sẵn; nội dung cũ đã lưu bản sao để quay lại.
+- Máy chủ đang chạy phải **khởi động lại** thì nút Duyệt/Cần sửa trên Telegram mới lưu bản trước. Lệnh gửi Telegram thì đã lưu ngay.
+- Danh sách câu cấm và câu lưu ý cuối video: chờ Director chốt.
+- Trang Bảng điều khiển riêng để xem cặp trước–sau: để Agent E làm.
+
 ## Hệ quả
-- Không viết code, không sửa lịch cho tới khi Director chốt ADR này.
-- Khi chốt: cập nhật ADR-0008 (lịch đọc sổ tay, ghi lần chạy) và ADR-0009 (bước 1 của thứ tự triển khai đã làm).
+- Khi 4 lịch chuyển xong: cập nhật ADR-0008 (lịch đọc sổ tay, ghi lần chạy, ghi lần sửa trên Sheet).
