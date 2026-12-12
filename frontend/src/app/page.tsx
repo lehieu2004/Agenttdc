@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LoginForm } from "@/components/LoginForm";
 import { LogView } from "@/components/LogView";
 import { PlanView } from "@/components/PlanView";
+import { VideoEditView } from "@/components/VideoEditView";
 import { ProduceView } from "@/components/ProduceView";
 import { ReviewView } from "@/components/ReviewView";
 import { TodayView } from "@/components/TodayView";
@@ -220,6 +221,9 @@ export default function HomePage() {
             )}
             <ReviewView token={token} user={data.user} approvals={data.approvals} tasks={data.tasks} onDone={onDone} onError={onError} />
           </div>
+        )}
+        {view === "produce" && data.user.role === "HUMAN_DIRECTOR" && (
+          <VideoEditView token={token} items={data.content.items} onDone={onDone} onError={onError} />
         )}
         {view === "produce" && (
           <ProduceView

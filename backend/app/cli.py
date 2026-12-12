@@ -14,6 +14,11 @@ Content editor agent, Agent B (ADR-0011):
     python -m app.cli content-run --job tdc-kich-ban-tuan --status THANH_CONG --summary "..."
                                                      show one run of a schedule on the Dashboard
 
+Video editor agent, Agent C (ADR-0012):
+    python -m app.cli video-edit 1 --date 2026-12-14 edit VIDEO/Video gốc/1 with that day's approved
+                                                     script and send it to the Dashboard for approval
+    python -m app.cli video-runs [--folder 1]        every edit with its measurements, JSON
+
 Market data agent (ADR-0010):
     python -m app.cli market-collect                 collect from allowed sources and verify
     python -m app.cli market-facts --commodity ROBUSTA --since 2026-12-01
@@ -65,6 +70,13 @@ def main() -> None:
     run.add_argument("--job", required=True, choices=script_history.JOBS)
     run.add_argument("--status", required=True, choices=sorted(script_history.RUN_STATUSES))
     run.add_argument("--summary", required=True)
+    ve = commands.add_parser("video-edit", help="Edit one folder of footage and submit it for approval")
+    ve.add_argument("folder")
+    ve.add_argument("--date", required=True, help="Day of the approved script, e.g. 2026-12-14")
+    ve.add_argument("--overrides", default="", help="JSON of quick fixes, e.g. '{\"sub_size\": 72}'")
+    ve.add_argument("--note", default="", help="The Director's revision note that led to this edit")
+    vr = commands.add_parser("video-runs", help="Every video edit with its measurements, as JSON")
+    vr.add_argument("--folder", default=None)
     commands.add_parser("market-collect", help="Collect market data from allowed sources")
     facts = commands.add_parser("market-facts", help="Facts that may be quoted, as JSON")
     facts.add_argument("--commodity")
@@ -94,6 +106,9 @@ def main() -> None:
             return
         if args.command in ("script-history", "script-sheet-edit", "script-check", "content-run"):
             _content_command(db, args)
+            return
+        if args.command.startswith("video-"):
+            _video_command(db, args)
             return
         if args.command.startswith("market-"):
             _market_command(db, args)
@@ -153,6 +168,36 @@ def _content_command(db, args) -> None:
     else:
         run = script_history.record_run(db, job=args.job, status=args.status, summary=args.summary)
         print(f"Đã ghi lần chạy {run.status} lên Bảng điều khiển.")
+
+
+def _video_command(db, args) -> None:
+    from app.video.service import VideoEditError, edit_video
+
+    if args.command == "video-runs":
+        from app.db.models import VideoEditRun
+
+        query = select(VideoEditRun).order_by(VideoEditRun.created_at)
+        if args.folder:
+            query = query.where(VideoEditRun.folder_no == args.folder)
+        _print([
+            {"folder_no": r.folder_no, "script_date": r.script_date, "status": r.status,
+             "asset_version_id": r.asset_version_id, "metrics": json.loads(r.metrics),
+             "warnings": json.loads(r.warnings), "created_at": r.created_at.isoformat()}
+            for r in db.scalars(query)
+        ])
+        return
+    agent = db.scalar(select(User).where(User.username == "media_agent"))
+    if agent is None:
+        sys.exit("Chưa có tài khoản media_agent. Chạy: python -m app.db.seed")
+    try:
+        overrides = json.loads(args.overrides) if args.overrides else None
+        print(f"Đang dựng VIDEO/Video gốc/{args.folder} theo kịch bản {args.date}... (vài phút)")
+        run = edit_video(db, folder_no=args.folder, script_date=args.date, actor=agent,
+                         overrides=overrides, revision_note=args.note)
+    except (VideoEditError, ValueError) as exc:
+        sys.exit(f"Không dựng được: {exc}")
+    print("Đã gửi lên Bảng điều khiển, chờ Director duyệt.")
+    _print({"metrics": json.loads(run.metrics), "warnings": json.loads(run.warnings)})
 
 
 READ_ONLY_MARKET_COMMANDS = {"market-facts", "market-attention", "market-sources"}

@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     local_media_dir: str = str(Path(__file__).resolve().parents[2] / "media_artifacts")
     content_plan_dir: str = str(Path(__file__).resolve().parents[3] / "VIDEO" / "Kế hoạch")
     content_handbook_path: str = str(Path(__file__).resolve().parents[3] / "docs" / "06-content" / "so-tay-bien-tap.md")
+    # Agent C, video editor (ADR-0012)
+    video_root: str = str(Path(__file__).resolve().parents[3] / "VIDEO")
+    video_work_dir: str = str(Path(__file__).resolve().parents[2] / "media_artifacts" / "video_work")
+    video_preset: str = "medium"  # x264 speed; tests use ultrafast
+    speech_model_path: str = str(Path(__file__).resolve().parents[2] / ".models" / "phowhisper-medium-ct2")
+    speech_device: str = "cpu"
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
     gemini_api_key: str = ""

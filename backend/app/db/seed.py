@@ -54,6 +54,11 @@ def init_and_seed() -> dict[str, str]:
              "Ý tưởng tuần và kịch bản video; không tự duyệt (ADR-0011)", dept.id)
         )
         baseline_agents.append(
+            ("video_editor", "Agent Dựng video (Agent C)",
+             "Dựng cảnh quay thật của Director: cắt, làm sạch giọng, phụ đề theo kịch bản đã duyệt; "
+             "không tự duyệt (ADR-0012)", dept.id)
+        )
+        baseline_agents.append(
             ("market_data_agent", "Agent Dữ liệu thị trường (Agent A)",
              "Thu thập, xác minh số liệu hàng hóa; bản tin thị trường tuần (ADR-0010)", fin.id)
         )

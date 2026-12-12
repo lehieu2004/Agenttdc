@@ -1,11 +1,13 @@
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user, require_roles
-from app.db.models import AgentRun, ApprovalRequest, ApprovalStatus, AssetVersion, Task, User, UserRole
+from app.db.models import AgentRun, ApprovalRequest, ApprovalStatus, AssetVersion, Task, User, UserRole, VideoEditRun
 from app.db.session import get_db
 from app.schemas.core import VersionWithApprovalOut
 from app.services.approval_engine import create_asset_version_draft, submit_for_review
@@ -15,6 +17,7 @@ from app.services.media_pipeline import produce_media_asset
 from app.services.storage_service import upload_media_artifact
 from app.services.telegram_service import notify_waiting_approval
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/media", tags=["media"])
 
 
@@ -161,3 +164,77 @@ def download_approved_media_asset(
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+# ---------- Agent C: video editor (ADR-0012) ----------
+
+class VideoEditIn(BaseModel):
+    folder_no: str
+    script_date: str
+    overrides: dict | None = None
+    revision_note: str = ""
+
+
+def _run_video_edit(payload: dict, actor_id: str) -> None:
+    from app.db.session import SessionLocal
+    from app.video.service import VideoEditError, edit_video
+
+    with SessionLocal() as db:
+        actor = db.get(User, actor_id)
+        try:
+            edit_video(db, actor=actor, **payload)
+        except VideoEditError as exc:
+            logger.warning("Video edit failed: %s", exc)
+
+
+@router.post("/video-edit", status_code=status.HTTP_202_ACCEPTED)
+def start_video_edit(
+    payload: VideoEditIn,
+    background: BackgroundTasks,
+    actor: User = Depends(require_roles(UserRole.AGENT_SERVICE, UserRole.HUMAN_DIRECTOR)),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Check the inputs now, then edit in the background (a few minutes); result appears for approval."""
+    from app.video import standard
+    from app.video.service import VideoEditError, approved_script, source_folder
+
+    try:
+        standard.Overrides.from_dict(payload.overrides)
+        folder = source_folder(payload.folder_no)
+        if not folder.is_dir():
+            raise VideoEditError(f"Không có thư mục VIDEO/Video gốc/{payload.folder_no}.")
+        approved_script(db, payload.script_date)
+    except (VideoEditError, ValueError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    background.add_task(_run_video_edit, payload.model_dump(), actor.id)
+    return {"status": "Đang dựng", "folder_no": payload.folder_no}
+
+
+@router.get("/video-edit/runs")
+def list_video_edit_runs(
+    folder_no: str | None = None,
+    actor: User = Depends(require_roles(UserRole.HUMAN_DIRECTOR, UserRole.AGENT_SERVICE)),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    """Every edit with its measurements and warnings (read only; Agent E reads this too)."""
+    import json
+
+    query = select(VideoEditRun).order_by(VideoEditRun.created_at.desc()).limit(100)
+    if folder_no:
+        query = query.where(VideoEditRun.folder_no == folder_no)
+    return [
+        {
+            "id": r.id,
+            "folder_no": r.folder_no,
+            "script_date": r.script_date,
+            "status": r.status,
+            "asset_version_id": r.asset_version_id,
+            "standard_version": r.standard_version,
+            "metrics": json.loads(r.metrics),
+            "warnings": json.loads(r.warnings),
+            "overrides": json.loads(r.overrides),
+            "revision_note": r.revision_note,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in db.scalars(query)
+    ]

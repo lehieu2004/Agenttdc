@@ -263,6 +263,37 @@ class AgentRun(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class VideoEditRun(Base):
+    """One edit of the Director's footage by Agent C, kept forever (ADR-0012).
+
+    Holds the edit list and the measurements, so Agent E can compare videos approved at once with
+    videos sent back. The decision itself stays in approval_history (joined by asset_version_id).
+    """
+
+    __tablename__ = "video_edit_runs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    folder_no: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"), nullable=False, index=True)
+    asset_version_id: Mapped[str | None] = mapped_column(ForeignKey("asset_versions.id"), nullable=True, index=True)
+    script_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    script_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    standard_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)  # SUBMITTED or FAILED
+    source_files: Mapped[str] = mapped_column(Text, nullable=False)  # JSON: name → sha256
+    overrides: Mapped[str] = mapped_column(Text, default="{}", nullable=False)  # JSON
+    edit_list: Mapped[str] = mapped_column(Text, default="{}", nullable=False)  # JSON
+    metrics: Mapped[str] = mapped_column(Text, default="{}", nullable=False)  # JSON
+    warnings: Mapped[str] = mapped_column(Text, default="[]", nullable=False)  # JSON
+    revision_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_by_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+event.listen(VideoEditRun, "before_update", _forbid("update"))
+event.listen(VideoEditRun, "before_delete", _forbid("delete"))
+
+
 
 # Market data store tables (ADR-0010) register on the same metadata.
 from app.market import models as _market_models  # noqa: E402,F401

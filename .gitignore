@@ -27,3 +27,6 @@ Thumbs.db
 
 # Video cá nhân (gốc, mẫu, thành phẩm)
 /VIDEO/
+
+# Mô hình nhận dạng giọng nói tải về (ADR-0012)
+.models/

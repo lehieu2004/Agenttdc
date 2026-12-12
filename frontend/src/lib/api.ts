@@ -211,3 +211,39 @@ export interface MonthContent {
 export async function fetchMonthContent(token: string, month: string): Promise<MonthContent> {
   return apiFetch(`/api/content/${month}`, token);
 }
+
+// ---------- Agent C: video editor (ADR-0012) ----------
+
+export interface VideoEditOverrides {
+  sub_size?: number;
+  sub_bottom?: number;
+  zoom?: boolean;
+  kept_pause_sec?: number;
+  denoise?: "tat" | "nhe" | "vua" | "manh";
+  drop_ranges?: [number, number][];
+}
+
+export interface VideoEditRunInfo {
+  id: string;
+  folder_no: string;
+  script_date: string;
+  status: "SUBMITTED" | "FAILED";
+  asset_version_id: string | null;
+  standard_version: string;
+  metrics: Record<string, number | string | boolean | null>;
+  warnings: string[];
+  overrides: VideoEditOverrides;
+  revision_note: string;
+  created_at: string;
+}
+
+export async function startVideoEdit(
+  token: string,
+  body: { folder_no: string; script_date: string; overrides?: VideoEditOverrides; revision_note?: string }
+): Promise<void> {
+  await apiFetch("/api/media/video-edit", token, { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function fetchVideoEditRuns(token: string): Promise<VideoEditRunInfo[]> {
+  return apiFetch("/api/media/video-edit/runs", token);
+}
