@@ -19,8 +19,8 @@
 | 0 | Nền tảng chung (duyệt, đăng nhập, Bảng điều khiển, Telegram) | **64%** (7/11) | Đang chạy | Thông báo Email/Zalo; bảo mật trước khi đưa lên mạng |
 | A | Agent Dữ liệu thị trường | **75%** (12/16) | Đang chạy thật | Chạy thật 2 tuần để nghiệm thu; chờ ICO trả lời |
 | B | Agent Biên tập nội dung | **47%** (8/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
-| C | Agent Dựng video | **20%** (3/15) | Mới có thiết kế, chờ duyệt | **Director duyệt ADR-0012 và bộ tiêu chuẩn dựng** |
-| D | Agent Kiểm duyệt | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế sau khi Agent C chạy |
+| C | Agent Dựng video | **93%** (14/15) | Mã xong, chờ cảnh quay thật | **Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ** |
+| D | Agent Kiểm duyệt | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế khi Agent C dựng được video thật đầu tiên |
 | E | Agent Học hỏi | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế; đã có dữ liệu bản trước–sau để học |
 | — | Báo cáo tài chính 07:00 hằng ngày | **0%** (0/3) | Chưa bắt đầu | Làm sau khi Agent A ổn định |
 
@@ -28,11 +28,11 @@
 Nền tảng   █████████████░░░░░░░  64%
 Agent A    ███████████████░░░░░  75%
 Agent B    █████████░░░░░░░░░░░  47%
-Agent C    ████░░░░░░░░░░░░░░░░  20%
+Agent C    ███████████████████░  93%
 Agent D    ███░░░░░░░░░░░░░░░░░  14%
 Agent E    ███░░░░░░░░░░░░░░░░░  14%
 BC 07:00   ░░░░░░░░░░░░░░░░░░░░   0%
-TỔNG       ████████░░░░░░░░░░░░  42%  (32/76 đầu việc)
+TỔNG       ███████████░░░░░░░░░  57%  (43/76 đầu việc)
 ```
 
 ---
@@ -41,11 +41,11 @@ TỔNG       ████████░░░░░░░░░░░░  42%  
 
 Đây là những việc **chỉ anh/chị làm được**. Chưa xong thì các Agent liên quan đứng chờ.
 
-- [ ] ⏳ **Duyệt ADR-0012 (Agent Dựng video)** → mở khóa toàn bộ Agent C
-- [ ] ⏳ **Duyệt bộ tiêu chuẩn dựng bản 1** (cỡ, vị trí phụ đề; khoảng lặng 0,6 giây; phóng nhẹ xen kẽ)
-- [ ] ⏳ Đồng ý tải và cài công cụ nhận dạng giọng nói trên máy (khoảng 1,5–3 GB) và phông chữ Be Vietnam Pro
-- [ ] ⏳ Khi bấm "Cần sửa" video: chỉnh tay (bản 1) hay để Claude tự đọc ghi chú (bản 2)
-- [ ] ⏳ Đưa cảnh quay thật vào `VIDEO/Video gốc/1` (đánh số 01, 02...) → cần để thử Agent C
+- [ ] ⏳ **Đưa cảnh quay thật vào `VIDEO/Video gốc/1`** (đánh số 01, 02...) **và khởi động lại máy chủ** → cần để nghiệm thu Agent C
+- [x] Duyệt ADR-0012 (Agent Dựng video) — 13/12
+- [x] Duyệt bộ tiêu chuẩn dựng bản 1 — 13/12, thêm yêu cầu làm sạch giọng
+- [x] Đồng ý tải công cụ nhận dạng giọng nói và phông chữ Be Vietnam Pro — 13/12
+- [x] Khi bấm "Cần sửa" video: dùng chỉnh tay (bản 1); để Claude tự đọc ghi chú (bản 2) chọn sau
 - [ ] ⏳ Gửi 15–30 video mẫu vào `VIDEO/Video mẫu/` → cần để chỉnh phong cách, logo, nhạc
 - [ ] ⏳ Chốt danh sách câu cấm và câu lưu ý cuối video (đang dùng bản tạm)
 - [ ] ⏳ Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent?
@@ -123,30 +123,30 @@ TỔNG       ████████░░░░░░░░░░░░  42%  
 
 👉 **Việc tiếp theo:** khởi động lại máy chủ, rồi thứ Hai chuyển 4 lịch. Lần chạy thật đầu tiên với sổ tay: 20:00 thứ Bảy 19/12.
 
-### C. Agent Dựng video — 20%
+### C. Agent Dựng video — 93%
 
 **Thiết kế**
-- [x] Tài liệu yêu cầu (PRD) — bản dự thảo
-- [x] ADR-0012 — bản dự thảo
-- [x] Bộ tiêu chuẩn dựng TDC bản 1 — bản tạm
-- [ ] Director duyệt 3 tài liệu trên — ⏳
-- [ ] Lưu 3 tài liệu vào kho mã (hiện chưa lưu)
+- [x] Tài liệu yêu cầu (PRD)
+- [x] ADR-0012
+- [x] Bộ tiêu chuẩn dựng TDC bản 1 (có làm sạch giọng)
+- [x] Director duyệt 3 tài liệu trên — 13/12
+- [x] Lưu tài liệu và mã vào kho mã — 13/12
 
-**Xây dựng** (🔒 chờ Director duyệt mới viết mã)
-- [ ] Cài công cụ nhận dạng giọng nói và phông chữ
-- [ ] Chỉ dựng khi kịch bản đã được duyệt và còn khớp
-- [ ] Ghép nhiều đoạn, cắt đầu/cuối/khoảng lặng, giữ lần nói lại cuối
-- [ ] Phụ đề đúng lời kịch bản, khớp giọng nói
-- [ ] Chữ lớn, hình chèn, phóng nhẹ, chỉnh độ to
-- [ ] Bảng `video_edit_runs` lưu phiếu đo mỗi lần dựng
-- [ ] Chờ duyệt; chỉ chép vào `Hoàn thành/` sau khi Director duyệt
-- [ ] Chỉnh nhanh khi "Cần sửa"
-- [ ] Bài kiểm tra tự động (14 tiêu chí nghiệm thu)
+**Xây dựng**
+- [x] Cài công cụ nhận dạng giọng nói (PhoWhisper, chạy trên máy) và phông chữ
+- [x] Chỉ dựng khi kịch bản đã được duyệt và còn khớp
+- [x] Ghép nhiều đoạn, cắt đầu/cuối/khoảng lặng, giữ lần nói lại cuối
+- [x] Phụ đề đúng lời kịch bản, khớp giọng nói
+- [x] Chữ lớn, hình chèn, phóng nhẹ, làm sạch giọng, chỉnh độ to
+- [x] Bảng `video_edit_runs` lưu phiếu đo mỗi lần dựng
+- [x] Chờ duyệt; chỉ chép vào `Hoàn thành/` sau khi Director duyệt
+- [x] Chỉnh nhanh khi "Cần sửa" (ô "Dựng video" ở mục Sản xuất)
+- [x] Bài kiểm tra tự động: 21 bài mới, toàn bộ 134 bài đạt
 
 **Nghiệm thu chạy thật**
-- [ ] Dựng thử từ cảnh quay thật trong `Video gốc/1` — 🔒 chờ cảnh quay
+- [ ] Dựng thử từ cảnh quay thật trong `Video gốc/1` — ⏳ chờ cảnh quay và khởi động lại máy chủ
 
-👉 **Việc tiếp theo:** Director duyệt ADR-0012 và bộ tiêu chuẩn dựng.
+👉 **Việc tiếp theo:** Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ; Claude chạy nghiệm thu.
 
 ### D. Agent Kiểm duyệt — 14%
 
@@ -186,6 +186,8 @@ TỔNG       ████████░░░░░░░░░░░░  42%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Agent Dựng video: cắt ghép, làm sạch giọng, phụ đề theo kịch bản đã duyệt, chữ lớn, chép vào Hoàn thành sau duyệt (134 bài kiểm tra đạt) | C |
+| 2026-12-13 | Director duyệt ADR-0012 và bộ tiêu chuẩn dựng bản 1; thêm làm sạch giọng | C |
 | 2026-12-13 | Lập bảng theo dõi này và trang tiến độ | Chung |
 | 2026-12-13 | Viết dự thảo PRD, ADR-0012, bộ tiêu chuẩn dựng bản 1 | C |
 | 2026-12-12 | Lưu bản trước–sau, sổ tay biên tập, lệnh tự kiểm tra kịch bản (113 bài kiểm tra đạt) | B |
