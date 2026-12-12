@@ -80,7 +80,7 @@ Mở rộng ra 4 nhóm phái sinh = thêm dòng và bật `is_active`. Nếu m�
 
 | Nguồn | Lấy gì | Cách lấy | Tần suất | Điều khoản và giới hạn | Mức kiểm tra |
 |---|---|---|---|---|---|
-| **MXV** (Sở Giao dịch Hàng hóa Việt Nam) | Giá thanh toán cuối phiên của 9 mặt hàng; MXV-Index; khối lượng, vị thế mở; bản tin thị trường hằng ngày | Trang dữ liệu [mxv.com.vn/vi/du-lieu-giao-dich](https://mxv.com.vn/vi/du-lieu-giao-dich) có bảng lịch sử 260 phiên và **nút tải CSV**; bảng giá trên trang chủ | Mỗi phiên | **Không tìm thấy trang điều khoản sử dụng hay quy định tái sử dụng dữ liệu.** Chân trang chỉ ghi bản quyền MXV. Giá MXV là giá của sàn ICE/OSE/SGX/Bursa được liên thông, nên quyền đăng lại giá trong video có thể vẫn phụ thuộc giấy phép của sàn gốc. **Cần hỏi MXV bằng văn bản.** | ⚠️ |
+| **MXV** (Sở Giao dịch Hàng hóa Việt Nam) | Giá thanh toán cuối phiên của 9 mặt hàng; MXV-Index; khối lượng, vị thế mở; bản tin thị trường hằng ngày | Trang dữ liệu [mxv.com.vn/vi/du-lieu-giao-dich](https://mxv.com.vn/vi/du-lieu-giao-dich) có bảng lịch sử 260 phiên và **nút tải CSV**; bảng giá trên trang chủ | Mỗi phiên | **Không tìm thấy trang điều khoản sử dụng hay quy định tái sử dụng dữ liệu.** Chân trang chỉ ghi bản quyền MXV. Giá MXV là giá của sàn ICE/OSE/SGX/Bursa được liên thông, nên quyền đăng lại giá trong video có thể vẫn phụ thuộc giấy phép của sàn gốc. ✅ **2026-12-12: Director xác nhận MXV đồng ý cho dùng toàn bộ số liệu**, cả nội bộ lẫn trong video, ghi nguồn "MXV". | ✅ |
 | **ICO** (Tổ chức Cà phê Quốc tế) | Giá chỉ báo tổng hợp I-CIP hằng ngày; Báo cáo thị trường cà phê hằng tháng | I-CIP: tệp PDF trên ico.org, cập nhật mỗi ngày trước 10:00 giờ GMT. Báo cáo tháng: PDF miễn phí ([trang thông tin thị trường công khai](https://ico.org/resources/public-market-information/)) | Ngày (giá), tháng (báo cáo) | Báo cáo tháng ICO ghi là miễn phí. Bản Excel và chuỗi giá ngày đầy đủ là **gói trả phí** (gói giá ngày £1.300/năm theo [bảng giá ICO](https://ico.org/shop/)). **Không tìm thấy trang điều khoản tái sử dụng** (đường dẫn điều khoản trả về lỗi 404). Đề xuất: chỉ trích con số kèm dẫn nguồn, không đăng lại nguyên tệp. | ⚠️ |
 | **USDA FAS** (Bộ Nông nghiệp Mỹ) | Báo cáo "Coffee: World Markets and Trade" (sản lượng, tiêu thụ, tồn kho, xuất khẩu theo nước); cơ sở dữ liệu PSD | Báo cáo PDF hai kỳ mỗi năm (tháng 6 và tháng 12). Dữ liệu PSD có giao diện lập trình (API) cấp khóa qua api.data.gov, gửi khóa trong phần đầu yêu cầu | 2 kỳ/năm (cà phê); PSD cập nhật theo kỳ báo cáo | Tài liệu của chính phủ Mỹ nói chung không có bản quyền tại Mỹ, nhưng **chưa đọc được điều khoản riêng của PSD** (trang apps.fas.usda.gov không truy cập được từ công cụ kiểm tra). Khóa API là bí mật, phải để trong `.env`. | ⚠️ |
 | **CONAB** (Brazil) | Ước tính vụ cà phê Brazil (Arabica, Conilon) | Bản tin PDF tiếng Bồ Đào Nha; có trang **chuỗi số liệu lịch sử** cho cà phê | 4 kỳ mỗi vụ: vụ 2026 công bố 05/02, 21/05, 24/09/2026 và 07/01/2027 | Nội dung trang gov.br/conab theo giấy phép **CC BY-ND 3.0** (ghi công, không làm tác phẩm phái sinh). Trích con số có dẫn nguồn được; không chỉnh sửa rồi đăng lại biểu đồ hay bảng của CONAB. | ✅ |
@@ -96,7 +96,7 @@ Mở rộng ra 4 nhóm phái sinh = thêm dòng và bật `is_active`. Nếu m�
 | 1 | **ICO** | Miễn phí, chuyên về cà phê, có giá chỉ báo hằng ngày và báo cáo tháng | Gửi email hỏi ICO về quyền trích dẫn con số trong video (giá chỉ báo là của ICO, không phải của sàn) |
 | 2 | **USDA FAS** | Bức tranh cung cầu thế giới, dữ liệu có cấu trúc qua API, dùng lại được cho mặt hàng khác (đường, bông, ca cao…) khi mở rộng | Director tự đăng ký khóa API và tự điền vào `.env` |
 | 3 | **Hải quan Việt Nam** | Số liệu xuất khẩu Việt Nam, sát người xem là doanh nghiệp trong nước; có cả cao su | Kiểm tra trên trình duyệt xem có trang danh mục tệp ổn định không |
-| 4 | **MXV** | Nguồn giá duy nhất bằng tiếng Việt, phủ cả 9 mặt hàng, có tệp CSV | **Hỏi MXV bằng văn bản** về quyền dùng giá trong nội dung đăng công khai; kiểm tra độ cập nhật của trang |
+| 4 | **MXV** | Nguồn giá duy nhất bằng tiếng Việt, phủ cả 9 mặt hàng, có tệp CSV | ✅ MXV đã đồng ý (2026-12-12). Còn lại: Director chạy lệnh mở nguồn `DUOC_DANG_CONG_KHAI`; kiểm tra độ cập nhật của trang |
 
 Để sau: **CONAB** (đợt 2, bản tin tiếp theo 07/01/2027), **Cục Thống kê** (trùng Hải quan). Không làm: **ICE trực tiếp** (cần mua giấy phép), **Reuters/Bloomberg tự động**.
 
@@ -263,7 +263,7 @@ Cách bảo đảm bằng kỹ thuật (không chỉ dặn trong câu lệnh):
 | 1 | Ngoài cà phê, làm mặt hàng nguyên liệu công nghiệp nào trước? | ✅ **Chốt 2026-12-12: tạm thời chỉ cà phê.** Mặt hàng khác bật khi Director thông báo |
 | 2 | Chọn những nguồn nào làm trước? | ICO, USDA FAS, Hải quan, MXV (mục 3.2) |
 | 3 | Agent A chạy ở đâu? | Kết hợp, nghiêng về backend (mục 7) |
-| 4 | Giá hợp đồng nói trong video lấy từ đâu? | Hỏi MXV bằng văn bản trước; trong lúc chờ, chỉ dùng giá chỉ báo ICO và không đọc giá sàn trong video |
+| 4 | Giá hợp đồng nói trong video lấy từ đâu? | ✅ **Chốt 2026-12-12: dùng giá MXV công bố, ghi nguồn "MXV"** (MXV đã đồng ý cho dùng toàn bộ số liệu) |
 | 5 | Bản tin tuần gửi mấy giờ thứ Sáu, có cần đi qua Approval Engine không? | 17:00; có, phạm vi `internal_market_bulletin` |
 | 6 | Ai liên hệ MXV, ICO để hỏi điều khoản; TDC có quan hệ thành viên với MXV không (ảnh hưởng quyền dùng dữ liệu)? | Director hoặc người được giao; Agent A soạn sẵn thư hỏi |
 | 7 | Ai đăng ký khóa API USDA (api.data.gov)? | Director tự đăng ký và tự điền vào `.env` |
@@ -271,7 +271,7 @@ Cách bảo đảm bằng kỹ thuật (không chỉ dặn trong câu lệnh):
 ## 10. Những gì chưa kiểm tra được
 
 Các mục sau cần kiểm tra bằng trình duyệt hoặc hỏi trực tiếp, trước khi bật nguồn tương ứng:
-- Điều khoản sử dụng dữ liệu của **MXV** và của tệp CSV tải về.
+- ~~Điều khoản sử dụng dữ liệu của **MXV**~~: MXV đã đồng ý (2026-12-12). Nên lưu văn bản hoặc email đồng ý làm căn cứ.
 - Điều khoản tái sử dụng của **ICO**.
 - Điều khoản và cách dùng API **PSD** của USDA (trang không truy cập được từ công cụ kiểm tra).
 - Mục thống kê và điều khoản của **customs.gov.vn**; trang **nso.gov.vn**.

@@ -27,6 +27,7 @@ Director đồng ý toàn bộ đề xuất ở mục 9 của PRD:
 2. Nguồn làm trước: ICO, USDA FAS, Hải quan Việt Nam, MXV; mỗi nguồn chỉ bật khi đã rõ điều khoản.
 3. Chạy kết hợp, nghiêng về backend.
 4. Giá trong video: hỏi MXV bằng văn bản; trong lúc chờ chỉ dùng giá chỉ báo ICO, không đọc giá sàn trong video.
+   - **2026-12-12, Director báo: MXV đồng ý cho dùng toàn bộ số liệu.** Giá MXV được dùng cả nội bộ lẫn trong video, có ghi nguồn "MXV". Trạng thái nguồn MXV chuyển sang `DUOC_DANG_CONG_KHAI` khi Director chạy lệnh `market-source-terms` (cần mật khẩu Director).
 5. Bản tin tuần: 17:00 thứ Sáu, qua Approval Engine với phạm vi `internal_market_bulletin`.
 6. Director hoặc người được giao liên hệ MXV, ICO; Agent A soạn sẵn thư.
 7. Director tự đăng ký khóa API USDA và tự điền vào `.env`.

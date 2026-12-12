@@ -7,7 +7,7 @@
       "urls": ["https://mxv.com.vn/vi/du-lieu-giao-dich"],
       "access_method": "Đọc bảng giá thanh toán trên trang công khai. robots.txt cấm /api/ nên không gọi API.",
       "frequency": "Mỗi phiên", "terms_status": "CHUA_KIEM_TRA",
-      "terms_note": "Không thấy trang điều khoản (kiểm tra 2026-12-12). Giá là giá sàn gốc liên thông. Cần MXV xác nhận bằng văn bản."
+      "terms_note": "Director xác nhận 2026-12-12: MXV đồng ý cho dùng toàn bộ số liệu, cả nội bộ lẫn trong video, ghi nguồn MXV. Trạng thái vẫn do Director mở bằng lệnh market-source-terms."
     },
     {
       "code": "ICO", "name": "Tổ chức Cà phê Quốc tế", "citation_name": "Tổ chức Cà phê Quốc tế (ICO)",
