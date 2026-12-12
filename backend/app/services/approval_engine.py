@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import (
     ApprovalHistory,
+    ArtifactChecksum,
     ApprovalRequest,
     ApprovalStatus,
     AssetVersion,
@@ -170,6 +171,55 @@ def create_asset_version_draft(
     return asset, req
 
 
+# Videos edited by Agent C go to the Director only through Agent D's check (ADR-0013).
+CHECKED_AGENT_CODES = {"video_editor"}
+QC_PASS_VERDICTS = {"DAT", "CAN_NGUOI_XEM"}
+
+
+def _refuse_submit(db: Session, req: ApprovalRequest, actor: User, reason: str) -> None:
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        actor_role=actor.role,
+        action="UNAUTHORIZED_SUBMIT_ATTEMPT",
+        resource_type="approval_request",
+        resource_id=req.id,
+        detail=reason,
+    )
+    db.commit()
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=reason)
+
+
+def _check_submitter(db: Session, req: ApprovalRequest, task: Task | None, actor: User) -> bool:
+    """Who may send this version to the Director. True when Agent D's report must match the seal."""
+    checked = task is not None and task.assigned_agent_code in CHECKED_AGENT_CODES
+    if actor.role == UserRole.QC_AGENT.value and not checked:
+        _refuse_submit(db, req, actor, "Agent D only submits videos it has checked")
+    if not checked or actor.role == UserRole.HUMAN_DIRECTOR.value:
+        return False
+    if actor.role != UserRole.QC_AGENT.value:
+        _refuse_submit(db, req, actor, "Edited videos reach the Director only through Agent D's check")
+    return True
+
+
+def _require_matching_report(db: Session, req: ApprovalRequest, actor: User) -> None:
+    from app.db.models import QcReport  # noqa: PLC0415 — keeps the engine free of a hard QC dependency
+
+    report = db.scalar(
+        select(QcReport)
+        .where(QcReport.asset_version_id == req.asset_version_id)
+        .order_by(QcReport.created_at.desc())
+        .limit(1)
+    )
+    sealed = db.get(ArtifactChecksum, req.asset_version_id)
+    if report is None or report.verdict not in QC_PASS_VERDICTS or report.outcome != "SUBMITTED":
+        db.rollback()
+        _refuse_submit(db, req, actor, "No passing Agent D report for this version")
+    if sealed is None or sealed.sha256 != report.file_sha256:
+        db.rollback()
+        _refuse_submit(db, req, actor, "The file differs from the one Agent D checked")
+
+
 def submit_for_review(
     db: Session,
     *,
@@ -188,11 +238,16 @@ def submit_for_review(
             detail=f"Only DRAFT requests can be submitted; current status is {req.approval_status}",
         )
 
+    task = db.get(Task, req.task_id)
+    needs_report = _check_submitter(db, req, task, actor)
+
     old_status = req.approval_status
     seal_artifact(db, db.get(AssetVersion, req.asset_version_id))
+    if needs_report:
+        db.flush()
+        _require_matching_report(db, req, actor)
     req.approval_status = ApprovalStatus.IN_REVIEW.value
 
-    task = db.get(Task, req.task_id)
     if task is not None:
         task.status = TaskStatus.WAITING_APPROVAL.value
 

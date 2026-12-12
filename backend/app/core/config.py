@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     speech_device: str = "cpu"
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
+    qc_model: str = "claude-opus-5-5"  # Agent D reads for "lấp lửng" sentences (ADR-0013)
     gemini_api_key: str = ""
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

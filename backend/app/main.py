@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.routes import agents, approvals, audit, auth, content, media, org, tasks
+from app.api.routes import agents, approvals, audit, auth, content, media, org, qc, tasks
 from app.core.config import settings
 from app.db.session import SessionLocal, engine
 from app.services import telegram_bot
@@ -41,6 +41,7 @@ app.include_router(agents.router)
 app.include_router(audit.router)
 app.include_router(media.router)
 app.include_router(content.router)
+app.include_router(qc.router)
 
 
 @app.get("/health")

@@ -1,78 +1,642 @@
 [
-  {"hm": "NT", "buoc": "Thiết kế", "viec": "Tài liệu nền tảng: hiến chương, tổ chức, kiến trúc, dữ liệu, quy chế duyệt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Cơ sở dữ liệu và kho lưu tệp chạy bằng Docker", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Approval Engine: 7 trạng thái, niêm phong tệp, chặn Agent tự duyệt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Đăng nhập thật, phân quyền, ghi nhật ký khi bị từ chối", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Bảng điều khiển tiếng Việt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Telegram: thông báo, duyệt kịch bản, kịch bản cả tuần", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Kế hoạch nội dung tự động hằng ngày", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Thông báo qua Email", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Thông báo qua Zalo", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Bảo mật trước khi đưa lên mạng: nhật ký không sửa được, HTTPS, đăng nhập 2 lớp", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "NT", "buoc": "Xây dựng", "viec": "Lịch chạy tự động bằng n8n", "xong": 0, "trang_thai": "chua", "ghi_chu": "Hiện dùng lịch của Windows, chỉ chạy khi máy bật"},
-  {"hm": "A", "buoc": "Thiết kế", "viec": "Tài liệu yêu cầu và ADR-0010", "xong": 1, "trang_thai": "xong", "ghi_chu": "Director đã chốt"},
-  {"hm": "A", "buoc": "Thiết kế", "viec": "Chốt mặt hàng: tạm thời chỉ cà phê", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Thiết kế", "viec": "Chốt dùng giá MXV, ghi nguồn \"MXV\"", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bảng dữ liệu chỉ thêm, chống trùng, quy tắc xác minh", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Cấu hình 31 mặt hàng (chỉ bật cà phê)", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bộ đọc giá MXV", "xong": 1, "trang_thai": "xong", "ghi_chu": "Chạy được trên trang thật"},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bộ đọc ICO", "xong": 1, "trang_thai": "xong", "ghi_chu": "Nguồn còn khóa chờ ICO trả lời"},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bộ đọc Hải quan", "xong": 1, "trang_thai": "xong", "ghi_chu": "Nguồn còn khóa chờ Director mở"},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bộ đọc USDA", "xong": 0, "trang_thai": "chan", "ghi_chu": "Trang chặn chương trình đọc tự động"},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bộ đọc giá cao su RSS3", "xong": 0, "trang_thai": "chua", "ghi_chu": "Chưa tìm được trang có giá"},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Lệnh cho Agent B đọc kho số liệu", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Bản tin thị trường tuần, nộp duyệt, gửi Telegram", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Lịch chạy 07:30, 17:30 thứ Hai–Sáu; bản tin 17:00 thứ Sáu", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "33 bài kiểm tra tự động", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Xây dựng", "viec": "Trang riêng trên Bảng điều khiển để xem kho số liệu", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "A", "buoc": "Chạy thật", "viec": "Chạy thật 2 tuần liên tiếp, Director xem kết quả", "xong": 0, "trang_thai": "dang", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Thiết kế", "viec": "Tài liệu yêu cầu và ADR-0011", "xong": 1, "trang_thai": "xong", "ghi_chu": "Director duyệt cả 6 phần"},
-  {"hm": "B", "buoc": "Thiết kế", "viec": "Sổ tay biên tập bản 1", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Lưu bản trước và bản sau mỗi lần duyệt, cần sửa", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Ghi lần Director sửa trên Google Sheet", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Tin gợi ý tuần đủ 7 phần", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Lệnh tự kiểm tra kịch bản", "xong": 1, "trang_thai": "xong", "ghi_chu": "Thiếu, thừa chữ; số không có nguồn; câu cấm"},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Agent content_editor trên Bảng điều khiển, không có quyền duyệt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Bài kiểm tra tự động: toàn bộ 113 bài đạt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Khởi động lại máy chủ để Telegram lưu bản trước–sau", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Chuyển 4 lịch sang đọc sổ tay", "xong": 0, "trang_thai": "dang", "ghi_chu": "Hẹn thứ Hai 14/12"},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Cập nhật ADR-0008 sau khi chuyển lịch", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "B", "buoc": "Xây dựng", "viec": "Danh sách câu cấm chính thức", "xong": 0, "trang_thai": "cho", "ghi_chu": "Chờ Director"},
-  {"hm": "B", "buoc": "Chạy thật", "viec": "100% lần \"Cần sửa\" có cặp bản trước–sau", "xong": 0, "trang_thai": "chua", "ghi_chu": "Đo 14–27/12"},
-  {"hm": "B", "buoc": "Chạy thật", "viec": "Mọi lần chạy đều đọc sổ tay", "xong": 0, "trang_thai": "chua", "ghi_chu": "Đo 14–27/12"},
-  {"hm": "B", "buoc": "Chạy thật", "viec": "7/7 ý tưởng đủ 7 phần; ít nhất 5/7 có số liệu căn cứ", "xong": 0, "trang_thai": "chua", "ghi_chu": "Đo 14–27/12"},
-  {"hm": "B", "buoc": "Chạy thật", "viec": "Bảng điều khiển hiện đủ các lần chạy", "xong": 0, "trang_thai": "chua", "ghi_chu": "Đo 14–27/12"},
-  {"hm": "B", "buoc": "Chạy thật", "viec": "Có số đo mốc: tỷ lệ duyệt ngay lần đầu, số lần sửa trung bình", "xong": 0, "trang_thai": "chua", "ghi_chu": "Đo 14–27/12"},
-  {"hm": "C", "buoc": "Thiết kế", "viec": "Tài liệu yêu cầu", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Thiết kế", "viec": "ADR-0012", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Thiết kế", "viec": "Bộ tiêu chuẩn dựng TDC bản 1", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Thiết kế", "viec": "Director duyệt 3 tài liệu trên", "xong": 1, "trang_thai": "xong", "ghi_chu": "Director duyệt 13/12"},
-  {"hm": "C", "buoc": "Thiết kế", "viec": "Lưu tài liệu và mã vào kho mã", "xong": 1, "trang_thai": "xong", "ghi_chu": "Lưu ngày 13/12 (b4e3f95)"},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Cài công cụ nhận dạng giọng nói và phông chữ", "xong": 1, "trang_thai": "xong", "ghi_chu": "PhoWhisper-medium chạy trên máy; Be Vietnam Pro"},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Chỉ dựng khi kịch bản đã duyệt và còn khớp", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Ghép nhiều đoạn, cắt đầu, cuối, khoảng lặng", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Phụ đề đúng lời kịch bản, khớp giọng nói", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Chữ lớn, hình chèn, phóng nhẹ, chỉnh độ to", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Lưu phiếu đo mỗi lần dựng", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Chỉ chép vào Hoàn thành sau khi Director duyệt", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Chỉnh nhanh khi \"Cần sửa\"", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "C", "buoc": "Xây dựng", "viec": "Bài kiểm tra tự động cho 14 tiêu chí nghiệm thu", "xong": 1, "trang_thai": "xong", "ghi_chu": "21 bài kiểm tra mới, toàn bộ 134 bài đạt; các tiêu chí cần cảnh quay thật kiểm ở bước chạy thật"},
-  {"hm": "C", "buoc": "Chạy thật", "viec": "Dựng thử từ cảnh quay thật trong Video gốc/1", "xong": 0, "trang_thai": "cho", "ghi_chu": "Chờ Director quay và chép vào Video gốc/1, khởi động lại máy chủ"},
-  {"hm": "D", "buoc": "Thiết kế", "viec": "Phần kiểm tra kỹ thuật cũ (độ phân giải, thời lượng)", "xong": 1, "trang_thai": "xong", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Thiết kế", "viec": "Tài liệu yêu cầu và ADR", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Xây dựng", "viec": "Kiểm tra nội dung theo danh sách câu cấm", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Xây dựng", "viec": "Đối chiếu số liệu với kho đã xác minh", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Xây dựng", "viec": "Phiếu kiểm tra kèm từng video", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Xây dựng", "viec": "Bài kiểm tra tự động", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "D", "buoc": "Chạy thật", "viec": "Chạy thật", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "E", "buoc": "Thiết kế", "viec": "Dữ liệu đầu vào: bản trước–sau mỗi lần sửa kịch bản", "xong": 1, "trang_thai": "xong", "ghi_chu": "Có từ Agent B"},
-  {"hm": "E", "buoc": "Thiết kế", "viec": "Tài liệu yêu cầu và ADR", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "E", "buoc": "Xây dựng", "viec": "Kho quy tắc diễn đạt và quy tắc dựng (chỉ Director xác nhận)", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "E", "buoc": "Xây dựng", "viec": "Gom lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "E", "buoc": "Xây dựng", "viec": "Trang xem cặp trước–sau trên Bảng điều khiển", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "E", "buoc": "Xây dựng", "viec": "Báo cáo hiệu quả tuần", "xong": 0, "trang_thai": "chua", "ghi_chu": "Lượt xem, tỷ lệ xem hết"},
-  {"hm": "E", "buoc": "Chạy thật", "viec": "Có ít nhất 10 quy tắc được Director xác nhận", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "BC", "buoc": "Thiết kế", "viec": "Thiết kế", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "BC", "buoc": "Xây dựng", "viec": "Xây dựng", "xong": 0, "trang_thai": "chua", "ghi_chu": ""},
-  {"hm": "BC", "buoc": "Chạy thật", "viec": "Chạy thật", "xong": 0, "trang_thai": "chua", "ghi_chu": ""}
+  {
+    "hm": "NT",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu nền tảng: hiến chương, tổ chức, kiến trúc, dữ liệu, quy chế duyệt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Cơ sở dữ liệu và kho lưu tệp chạy bằng Docker",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Approval Engine: 7 trạng thái, niêm phong tệp, chặn Agent tự duyệt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Đăng nhập thật, phân quyền, ghi nhật ký khi bị từ chối",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Bảng điều khiển tiếng Việt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Telegram: thông báo, duyệt kịch bản, kịch bản cả tuần",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Kế hoạch nội dung tự động hằng ngày",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Thông báo qua Email",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Thông báo qua Zalo",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Bảo mật trước khi đưa lên mạng: nhật ký không sửa được, HTTPS, đăng nhập 2 lớp",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Lịch chạy tự động bằng n8n",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Hiện dùng lịch của Windows, chỉ chạy khi máy bật"
+  },
+  {
+    "hm": "A",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu yêu cầu và ADR-0010",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Director đã chốt"
+  },
+  {
+    "hm": "A",
+    "buoc": "Thiết kế",
+    "viec": "Chốt mặt hàng: tạm thời chỉ cà phê",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Thiết kế",
+    "viec": "Chốt dùng giá MXV, ghi nguồn \"MXV\"",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bảng dữ liệu chỉ thêm, chống trùng, quy tắc xác minh",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Cấu hình 31 mặt hàng (chỉ bật cà phê)",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bộ đọc giá MXV",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Chạy được trên trang thật"
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bộ đọc ICO",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Nguồn còn khóa chờ ICO trả lời"
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bộ đọc Hải quan",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Nguồn còn khóa chờ Director mở"
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bộ đọc USDA",
+    "xong": 0,
+    "trang_thai": "chan",
+    "ghi_chu": "Trang chặn chương trình đọc tự động"
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bộ đọc giá cao su RSS3",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Chưa tìm được trang có giá"
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Lệnh cho Agent B đọc kho số liệu",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Bản tin thị trường tuần, nộp duyệt, gửi Telegram",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Lịch chạy 07:30, 17:30 thứ Hai–Sáu; bản tin 17:00 thứ Sáu",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "33 bài kiểm tra tự động",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Xây dựng",
+    "viec": "Trang riêng trên Bảng điều khiển để xem kho số liệu",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "A",
+    "buoc": "Chạy thật",
+    "viec": "Chạy thật 2 tuần liên tiếp, Director xem kết quả",
+    "xong": 0,
+    "trang_thai": "dang",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu yêu cầu và ADR-0011",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Director duyệt cả 6 phần"
+  },
+  {
+    "hm": "B",
+    "buoc": "Thiết kế",
+    "viec": "Sổ tay biên tập bản 1",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Lưu bản trước và bản sau mỗi lần duyệt, cần sửa",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Ghi lần Director sửa trên Google Sheet",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Tin gợi ý tuần đủ 7 phần",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Lệnh tự kiểm tra kịch bản",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Thiếu, thừa chữ; số không có nguồn; câu cấm"
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Agent content_editor trên Bảng điều khiển, không có quyền duyệt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Bài kiểm tra tự động: toàn bộ 113 bài đạt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Khởi động lại máy chủ để Telegram lưu bản trước–sau",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Chuyển 4 lịch sang đọc sổ tay",
+    "xong": 0,
+    "trang_thai": "dang",
+    "ghi_chu": "Hẹn thứ Hai 14/12"
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Cập nhật ADR-0008 sau khi chuyển lịch",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "B",
+    "buoc": "Xây dựng",
+    "viec": "Danh sách câu cấm chính thức",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "13/12, sổ tay bản 2"
+  },
+  {
+    "hm": "B",
+    "buoc": "Chạy thật",
+    "viec": "100% lần \"Cần sửa\" có cặp bản trước–sau",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Đo 14–27/12"
+  },
+  {
+    "hm": "B",
+    "buoc": "Chạy thật",
+    "viec": "Mọi lần chạy đều đọc sổ tay",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Đo 14–27/12"
+  },
+  {
+    "hm": "B",
+    "buoc": "Chạy thật",
+    "viec": "7/7 ý tưởng đủ 7 phần; ít nhất 5/7 có số liệu căn cứ",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Đo 14–27/12"
+  },
+  {
+    "hm": "B",
+    "buoc": "Chạy thật",
+    "viec": "Bảng điều khiển hiện đủ các lần chạy",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Đo 14–27/12"
+  },
+  {
+    "hm": "B",
+    "buoc": "Chạy thật",
+    "viec": "Có số đo mốc: tỷ lệ duyệt ngay lần đầu, số lần sửa trung bình",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Đo 14–27/12"
+  },
+  {
+    "hm": "C",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu yêu cầu",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Thiết kế",
+    "viec": "ADR-0012",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Thiết kế",
+    "viec": "Bộ tiêu chuẩn dựng TDC bản 1",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Thiết kế",
+    "viec": "Director duyệt 3 tài liệu trên",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Director duyệt 13/12"
+  },
+  {
+    "hm": "C",
+    "buoc": "Thiết kế",
+    "viec": "Lưu tài liệu và mã vào kho mã",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Lưu ngày 13/12 (b4e3f95)"
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Cài công cụ nhận dạng giọng nói và phông chữ",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "PhoWhisper-medium chạy trên máy; Be Vietnam Pro"
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Chỉ dựng khi kịch bản đã duyệt và còn khớp",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Ghép nhiều đoạn, cắt đầu, cuối, khoảng lặng",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Phụ đề đúng lời kịch bản, khớp giọng nói",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Chữ lớn, hình chèn, phóng nhẹ, chỉnh độ to",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Lưu phiếu đo mỗi lần dựng",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Chỉ chép vào Hoàn thành sau khi Director duyệt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Chỉnh nhanh khi \"Cần sửa\"",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "C",
+    "buoc": "Xây dựng",
+    "viec": "Bài kiểm tra tự động cho 14 tiêu chí nghiệm thu",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "21 bài kiểm tra mới, toàn bộ 134 bài đạt; các tiêu chí cần cảnh quay thật kiểm ở bước chạy thật"
+  },
+  {
+    "hm": "C",
+    "buoc": "Chạy thật",
+    "viec": "Dựng thử từ cảnh quay thật trong Video gốc/1",
+    "xong": 0,
+    "trang_thai": "cho",
+    "ghi_chu": "Chờ Director quay và chép vào Video gốc/1, khởi động lại máy chủ"
+  },
+  {
+    "hm": "D",
+    "buoc": "Thiết kế",
+    "viec": "Phần kiểm tra kỹ thuật cũ (độ phân giải, thời lượng)",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu yêu cầu và ADR-0013",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Thiết kế",
+    "viec": "Director chốt câu cấm, câu lưu ý cuối video, mức chặn",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "13/12"
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Kiểm câu cấm trong lời nói, phụ đề và chữ trên hình",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Đối chiếu số liệu với kho đã xác minh",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Kiểm khớp kịch bản đã duyệt và cảnh quay gốc không bị đổi",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Phiếu kiểm tra kèm từng video, hiện cạnh nút Duyệt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Agent Dựng video gọi Agent Kiểm duyệt; chỉ Agent D hoặc Director nộp video",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Xây dựng",
+    "viec": "Bài kiểm tra tự động: 48 bài mới, toàn bộ 182 bài đạt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "D",
+    "buoc": "Chạy thật",
+    "viec": "Kiểm video thật đầu tiên trong 5 phút, Director đồng ý phiếu",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "chờ cảnh quay thật"
+  },
+  {
+    "hm": "D",
+    "buoc": "Chạy thật",
+    "viec": "Chạy thật 2 tuần không lọt câu cấm hoặc số sai",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Thiết kế",
+    "viec": "Dữ liệu đầu vào: bản trước–sau mỗi lần sửa kịch bản",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Có từ Agent B"
+  },
+  {
+    "hm": "E",
+    "buoc": "Thiết kế",
+    "viec": "Tài liệu yêu cầu và ADR",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Kho quy tắc diễn đạt và quy tắc dựng (chỉ Director xác nhận)",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Gom lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Trang xem cặp trước–sau trên Bảng điều khiển",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Báo cáo hiệu quả tuần",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Lượt xem, tỷ lệ xem hết"
+  },
+  {
+    "hm": "E",
+    "buoc": "Chạy thật",
+    "viec": "Có ít nhất 10 quy tắc được Director xác nhận",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "BC",
+    "buoc": "Thiết kế",
+    "viec": "Thiết kế",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "BC",
+    "buoc": "Xây dựng",
+    "viec": "Xây dựng",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "BC",
+    "buoc": "Chạy thật",
+    "viec": "Chạy thật",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": ""
+  }
 ]

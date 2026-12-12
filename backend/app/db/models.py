@@ -21,6 +21,7 @@ class UserRole(StrEnum):
     SYSTEM_ADMIN = "SYSTEM_ADMIN"
     AGENT_SERVICE = "AGENT_SERVICE"
     MARKET_DATA_AGENT = "MARKET_DATA_AGENT"  # Agent A, ADR-0010
+    QC_AGENT = "QC_AGENT"  # Agent D, ADR-0013: may only move a checked video DRAFT → IN_REVIEW
 
 
 class TaskStatus(StrEnum):
@@ -297,3 +298,36 @@ event.listen(VideoEditRun, "before_delete", _forbid("delete"))
 
 # Market data store tables (ADR-0010) register on the same metadata.
 from app.market import models as _market_models  # noqa: E402,F401
+
+
+class QcReport(Base):
+    """One check of one video by Agent D (ADR-0013), kept forever.
+
+    A new check is a new row; the latest row is the one shown next to the approve button. Agent E
+    joins it with approval_history (by asset_version_id) to see what the Director thought of it.
+    """
+
+    __tablename__ = "qc_reports"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    asset_version_id: Mapped[str] = mapped_column(ForeignKey("asset_versions.id"), nullable=False, index=True)
+    version_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"), nullable=False, index=True)
+    video_edit_run_id: Mapped[str | None] = mapped_column(ForeignKey("video_edit_runs.id"), nullable=True)
+    file_sha256: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    script_date: Mapped[str] = mapped_column(String(10), default="", nullable=False)
+    script_sha256: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    standard_version: Mapped[str] = mapped_column(String(16), default="", nullable=False)
+    rules_version: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    items: Mapped[str] = mapped_column(Text, default="[]", nullable=False)  # JSON list of checked items
+    measurements: Mapped[str] = mapped_column(Text, default="{}", nullable=False)  # JSON
+    verdict: Mapped[str] = mapped_column(String(16), nullable=False)  # DAT, CAN_NGUOI_XEM, CHUA_DAT
+    outcome: Mapped[str] = mapped_column(String(24), nullable=False)  # SUBMITTED, RETURNED, DIRECTOR_OVERRIDE, ERROR
+    note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    checker: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_by_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+event.listen(QcReport, "before_update", _forbid("update"))
+event.listen(QcReport, "before_delete", _forbid("delete"))

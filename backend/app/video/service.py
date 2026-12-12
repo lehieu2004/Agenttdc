@@ -29,8 +29,9 @@ from app.db.models import (
     UserRole,
     VideoEditRun,
 )
+from app.qc.rules import disclaimer
 from app.services import script_service
-from app.services.approval_engine import create_asset_version_draft, submit_for_review
+from app.services.approval_engine import create_asset_version_draft
 from app.services.artifact_integrity import read_sealed_artifact
 from app.services.audit_service import record_audit_log
 from app.services.storage_service import upload_media_artifact
@@ -145,6 +146,10 @@ def _overlays(lines, takes, words, duration: float, title: str) -> list[render.O
     bigs = sorted((o for o in overlays if o.kind == "BIG"), key=lambda o: o.start)
     for a, b in zip(bigs, bigs[1:]):
         a.end = min(a.end, b.start)
+    # Standard 1.1, section 10: the end-of-video notice from the handbook, always, the last 4 seconds.
+    notice = disclaimer()
+    if notice:
+        overlays.append(render.Overlay("LEGAL", notice, max(duration - std.LEGAL_SEC, 0.0), duration))
     return overlays
 
 
@@ -199,8 +204,14 @@ def edit_video(
     recognizer: Recognizer | None = None,
     overrides: dict | None = None,
     revision_note: str = "",
+    qc_recognizer: Recognizer | None = None,
+    qc_reader=None,
 ) -> VideoEditRun:
-    """Edit VIDEO/Video gốc/<folder_no> with the approved script of script_date; submit for review."""
+    """Edit VIDEO/Video gốc/<folder_no> with the approved script of script_date, then hand it to Agent D.
+
+    Agent C no longer submits for review itself (ADR-0013): it leaves a draft, and Agent D checks it
+    and sends it to the Director, or returns it with a report.
+    """
     if actor.role not in (UserRole.AGENT_SERVICE.value, UserRole.HUMAN_DIRECTOR.value):
         raise VideoEditError("Chỉ Agent dựng video hoặc Director được chạy dựng video.")
     if recognizer is None:
@@ -338,20 +349,16 @@ def edit_video(
         summary = (f"Video {folder_no} dựng từ {len(clips)} đoạn quay, kịch bản {script_date}; "
                    f"dài {info['duration_sec']} giây; lời khớp {ratio:.0%}"
                    + (f"; {len(warnings)} cảnh báo" if warnings else ""))
-        asset, req = create_asset_version_draft(db, task=task, approval_scope=SCOPE, artifact_uri=uri,
-                                                summary=summary, actor=actor)
-        submit_for_review(db, request_id=req.id, actor=actor,
-                          note="Agent C tự đo đạt: khung, thời lượng, phụ đề theo kịch bản đã duyệt")
+        asset, _req = create_asset_version_draft(db, task=task, approval_scope=SCOPE, artifact_uri=uri,
+                                                 summary=summary, actor=actor)
         run = _record(db, status="SUBMITTED", asset_version_id=asset.id,
                       edit_list=json.dumps(edit_list, ensure_ascii=False),
                       metrics=json.dumps(metrics, ensure_ascii=False),
                       warnings=json.dumps(warnings, ensure_ascii=False), **base)
         agent_run.status = "SUCCEEDED"
-        agent_run.output_summary = summary
+        agent_run.output_summary = summary + "; chuyển Agent Kiểm duyệt"
         agent_run.finished_at = _now()
         db.commit()
-        _notify(task.title, asset.version_id)
-        return run
     except VideoEditError:
         raise
     except Exception as exc:  # noqa: BLE001 — record every failure before reporting it
@@ -359,6 +366,12 @@ def edit_video(
         raise fail(f"Lỗi khi dựng: {exc}") from exc
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+    # Agent D checks the draft; a failing check never undoes the edit, it leaves a report.
+    from app.qc.service import check_version  # noqa: PLC0415 — Agent D imports this module too
+    check_version(db, asset.id, recognizer=qc_recognizer, reader=qc_reader)
+    db.refresh(run)
+    return run
 
 
 def _notify(title: str, version_id: str) -> None:

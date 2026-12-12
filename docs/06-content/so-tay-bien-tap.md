@@ -1,6 +1,6 @@
 # Sổ tay biên tập — Agent Biên tập nội dung (Agent B)
 
-**Phiên bản:** 1 (2026-12-12)
+**Phiên bản:** 2 (2026-12-13: chốt câu cấm, thêm câu cần người xem và câu lưu ý cuối video — ADR-0013)
 **Căn cứ:** ADR-0005, ADR-0008, ADR-0009, ADR-0010, [ADR-0011](../../decisions/0011-content-editor-agent.md)
 
 > Đây là **nơi duy nhất** chứa quy tắc viết ý tưởng và kịch bản. 4 lịch (`tdc-goi-y-tuan`, `tdc-kich-ban-tuan`, `tdc-sua-kich-ban-moi-gio`, `tdc-kich-ban-hang-ngay`) đọc tệp này mỗi lần viết.
@@ -116,26 +116,93 @@ Trước khi gửi một kịch bản qua Telegram, chạy từ thư mục `back
 - `"ok": true` thì gửi.
 - Có `problems` thì sửa kịch bản theo từng dòng rồi chạy lại, tối đa 2 lần. Vẫn còn thì gửi kèm, và ghi các dòng còn lại vào `missing` để Director thấy.
 
-Lệnh đếm tiếng, đối chiếu `fact_id` với kho, bắt số chỉ dùng nội bộ, số chưa qua kho chưa có cảnh báo, chỗ `[CHUYỆN CỦA BẠN]` chưa được nhắc, và các câu trong mục 12.
+Lệnh đếm tiếng, đối chiếu `fact_id` với kho, bắt số chỉ dùng nội bộ, số chưa qua kho chưa có cảnh báo, chỗ `[CHUYỆN CỦA BẠN]` chưa được nhắc, và các câu cấm ở mục 12.
 
 ## 12. Câu cấm
 
-Danh sách **tạm thời**, chỉ cụ thể hóa quy tắc đã có ("không khuyến nghị mua bán, không hứa lợi nhuận, không dự đoán giá chắc chắn"). Danh sách đầy đủ và câu lưu ý cuối video **chờ Director chốt**. Lệnh `script-check` đọc các câu trong ngoặc kép dưới đây (không phân biệt hoa thường).
+Director chốt 2026-12-13 ([ADR-0013](../../decisions/0013-qc-agent.md)). Đây là những câu **không có cách dùng đúng** trong kênh dành cho lãnh đạo doanh nghiệp.
+- Agent B: không viết các câu này; lệnh `script-check` bắt chúng (không phân biệt hoa thường).
+- Agent D (Kiểm duyệt): gặp ở lời thoại, phụ đề, chữ trên hình hoặc lời nói thật trong video thì **chặn**, video không lên mục chờ duyệt.
+- Mỗi câu một dòng, trong ngoặc kép. Chỉ Director thêm hoặc bỏ.
 
+Khuyên mua bán:
 - "nên mua vào"
 - "nên bán ra"
+- "mua ngay"
+- "bán ngay"
+- "vào lệnh ngay"
+- "điểm mua đẹp"
+- "điểm bán đẹp"
+- "đừng bỏ lỡ cơ hội mua"
+
+Hứa lợi nhuận:
+- "cam kết lợi nhuận"
+- "đảm bảo có lãi"
+- "đảm bảo có lời"
+- "lợi nhuận đảm bảo"
+- "chắc chắn có lãi"
+- "lãi chắc"
+- "không thể lỗ"
+- "không có rủi ro"
+- "an toàn tuyệt đối"
+- "làm giàu nhanh"
+- "nhân đôi tài khoản"
+- "x2 tài khoản"
+
+Khẳng định giá:
 - "chắc chắn sẽ tăng"
 - "chắc chắn sẽ giảm"
 - "chắc chắn tăng"
 - "chắc chắn giảm"
-- "cam kết lợi nhuận"
-- "đảm bảo có lãi"
-- "đảm bảo có lời"
-- "không thể lỗ"
-- "lãi chắc"
-- "làm giàu nhanh"
+- "giá chắc chắn"
+- "trăm phần trăm sẽ tăng"
+- "trăm phần trăm sẽ giảm"
 
-## 13. Quy tắc đã xác nhận
+Đầu cơ:
+- "tất tay"
+- "all in"
+- "lướt sóng kiếm lời"
+- "gồng lời"
+
+Mời chào:
+- "nhận tín hiệu"
+- "nhóm kín"
+- "ủy thác đầu tư"
+- "mở tài khoản ngay"
+
+## 13. Câu cần người xem
+
+Câu **có thể dùng đúng tùy ngữ cảnh** (ví dụ "doanh nghiệp nên mua hợp đồng tương lai để chốt giá đầu vào"). Agent B được dùng nhưng phải chắc ngữ cảnh là quản trị rủi ro giá, không phải khuyên đầu cơ. Agent D không chặn, chỉ **gắn cờ "Cần người xem"** kèm giây và cả câu để Director đọc. Chỉ Director thêm hoặc bỏ.
+
+- "nên mua"
+- "nên bán"
+- "giá sẽ tăng"
+- "giá sẽ giảm"
+- "sắp tăng"
+- "sắp giảm"
+- "dự báo"
+- "lợi nhuận"
+- "kiếm lời"
+- "đòn bẩy"
+- "ký quỹ"
+- "đầu cơ"
+- "lướt sóng"
+- "chốt lời"
+- "cắt lỗ"
+- "cơ hội"
+
+## 14. Câu lưu ý cuối video
+
+Director chốt 2026-12-13 (bản B1). Nguyên văn:
+
+- "Nội dung chỉ để tham khảo, không phải lời khuyên mua bán. Giao dịch hàng hóa phái sinh có rủi ro; doanh nghiệp cần tự đánh giá trước khi quyết định."
+
+- **Chỉ hiện chữ** trên hình ở 4 giây cuối video; Director không phải nói. Agent C tự chèn khi dựng.
+- Agent B **không** đưa câu này vào lời thoại hay cột `show` của kịch bản.
+- Agent D kiểm câu có đúng nguyên văn và đủ 4 giây cuối; thiếu thì chặn.
+- Đây không phải ý kiến pháp lý; nên nhờ người hiểu luật đọc lại khi có dịp.
+
+## 15. Quy tắc đã xác nhận
 
 Quy tắc diễn đạt Director đã xác nhận. **Chỉ Director thêm, sửa hoặc bỏ.** Sau này Agent Học hỏi (Agent E) đề xuất, Director xác nhận trên Bảng điều khiển, và mục này sẽ đọc từ kho quy tắc.
 

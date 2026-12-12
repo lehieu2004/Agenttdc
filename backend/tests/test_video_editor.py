@@ -221,8 +221,14 @@ def studio(client_and_actors, tmp_path, monkeypatch):
     def recognizer(_wav: Path, clip: int) -> list[align.HeardWord]:
         return list(script[clip])
 
+    def qc_recognizer(_wav: Path, clip: int) -> list[align.HeardWord]:
+        """Agent D hears the finished video (ADR-0013): every script word, once, in order."""
+        words, _ = _say(" ".join(LINES), clip, 0.5, STEP)
+        return words
+
     yield {"client": client, "actors": actors, "db": db, "source": source, "item": item,
-           "recognizer": recognizer, "done": video_root / "Hoàn thành" / "1", "plan_dir": plan_dir}
+           "recognizer": recognizer, "qc_recognizer": qc_recognizer,
+           "done": video_root / "Hoàn thành" / "1", "plan_dir": plan_dir}
     db.close()
 
 
@@ -235,7 +241,8 @@ def test_full_edit_waits_for_the_director_then_lands_in_finished(studio):
     before = hash_sources(s["source"])
     files_before = sorted(p.name for p in s["source"].rglob("*"))
 
-    run = edit_video(s["db"], folder_no="1", script_date=DAY, actor=_agent(s), recognizer=s["recognizer"])
+    run = edit_video(s["db"], folder_no="1", script_date=DAY, actor=_agent(s), recognizer=s["recognizer"],
+                     qc_recognizer=s["qc_recognizer"])
 
     assert run.status == "SUBMITTED"
     metrics = json.loads(run.metrics)

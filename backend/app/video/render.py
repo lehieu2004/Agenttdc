@@ -167,7 +167,7 @@ def _wrap(text: str, max_chars: int) -> str:
 
 @dataclass
 class Overlay:
-    kind: str  # BIG or NOTE
+    kind: str  # BIG, NOTE or LEGAL (end-of-video notice)
     text: str
     start: float
     end: float
@@ -189,6 +189,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Sub,{std.SUB_FONT},{sub_size},{white},{white},{black},{box},1,0,0,0,100,100,0,0,1,{std.SUB_OUTLINE},1,2,{left},{right},{sub_bottom},1
 Style: Big,{std.SUB_FONT},{std.BIG_TEXT_SIZE},{white},{white},{box},{box},1,0,0,0,100,100,0,0,3,18,0,8,{left},{right},{std.BIG_TEXT_TOP},1
 Style: Note,{std.SUB_FONT},{std.NOTE_TEXT_SIZE},{white},{white},{black},{box},1,0,0,0,100,100,0,0,1,3,0,7,{left},{right},170,1
+Style: Legal,{std.SUB_FONT},{std.LEGAL_TEXT_SIZE},{white},{white},{box},{box},0,0,0,0,100,100,0,0,3,14,0,8,{left},{right},{std.LEGAL_TOP},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -207,6 +208,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if o.kind == "BIG":
             text = r"{\fad(200,0)}" + _wrap(_escape(o.text), 16)
             lines.append(f"Dialogue: 1,{_ass_time(o.start)},{_ass_time(o.end)},Big,,0,0,0,,{text}")
+        elif o.kind == "LEGAL":
+            text = _wrap(_escape(o.text), 40)
+            lines.append(f"Dialogue: 1,{_ass_time(o.start)},{_ass_time(o.end)},Legal,,0,0,0,,{text}")
         else:
             lines.append(f"Dialogue: 1,{_ass_time(o.start)},{_ass_time(o.end)},Note,,0,0,0,,{_escape(o.text)}")
     path.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")

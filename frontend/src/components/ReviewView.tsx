@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ApprovalRequest, CurrentUser, decideApproval, fetchAssetBlobUrl, MediaTask } from "@/lib/api";
 import { viError, viScope, viStatus } from "@/lib/vi";
+import { QcPanel } from "./QcPanel";
 import { StatusTag } from "./ui";
 
 interface Props {
@@ -27,6 +28,7 @@ export function ReviewView({ token, user, approvals, tasks, onDone, onError }: P
   const visible = showOld ? approvals : current;
   const selected = visible.find((r) => r.id === selectedId) ?? visible.find((r) => r.approval_status === "IN_REVIEW") ?? visible[0];
   const assetId = selected?.asset_version_id;
+  const isVideoDraft = selected?.approval_status === "DRAFT" && tasks.find((t) => t.id === selected.task_id)?.assigned_agent_code === "video_editor";
   const isDirector = user.role === "HUMAN_DIRECTOR";
   const titleOf = (r: ApprovalRequest) => tasks.find((t) => t.id === r.task_id)?.title ?? r.version_id;
 
@@ -37,7 +39,8 @@ export function ReviewView({ token, user, approvals, tasks, onDone, onError }: P
     if (!assetId) return;
     let url = "";
     let cancelled = false;
-    fetchAssetBlobUrl(token, assetId, "preview")
+    // A video Agent D returned is still a draft (not sealed): the Director watches it through the QC route.
+    fetchAssetBlobUrl(token, assetId, isVideoDraft && user.role === "HUMAN_DIRECTOR" ? "qc-draft" : "preview")
       .then((p) => {
         url = p.url;
         if (cancelled) URL.revokeObjectURL(url);
@@ -50,7 +53,7 @@ export function ReviewView({ token, user, approvals, tasks, onDone, onError }: P
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [token, assetId]);
+  }, [token, assetId, isVideoDraft, user.role]);
 
   const decide = async (decision: Decision) => {
     if (decision === "REVISION_REQUIRED" && !note.trim()) {
@@ -115,6 +118,16 @@ export function ReviewView({ token, user, approvals, tasks, onDone, onError }: P
             {preview?.contentType.startsWith("image/") && <img className="media" src={preview.url} alt={titleOf(selected)} />}
             {!preview && <p className="muted">{previewError || "Đang tải bản xem trước..."}</p>}
             {selected.decision_note && <p><strong>Ghi chú:</strong> {selected.decision_note}</p>}
+            {tasks.find((t) => t.id === selected.task_id)?.assigned_agent_code === "video_editor" && (
+              <QcPanel
+                token={token}
+                assetVersionId={selected.asset_version_id}
+                isDirector={isDirector}
+                isDraft={selected.approval_status === "DRAFT"}
+                onChanged={onDone}
+                onError={onError}
+              />
+            )}
             {isDirector && selected.approval_status === "IN_REVIEW" && (
               <>
                 <label className="field">

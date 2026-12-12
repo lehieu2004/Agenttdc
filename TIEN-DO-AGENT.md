@@ -18,21 +18,21 @@
 |---|---|---|---|---|
 | 0 | Nền tảng chung (duyệt, đăng nhập, Bảng điều khiển, Telegram) | **64%** (7/11) | Đang chạy | Thông báo Email/Zalo; bảo mật trước khi đưa lên mạng |
 | A | Agent Dữ liệu thị trường | **75%** (12/16) | Đang chạy thật | Chạy thật 2 tuần để nghiệm thu; chờ ICO trả lời |
-| B | Agent Biên tập nội dung | **47%** (8/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
+| B | Agent Biên tập nội dung | **53%** (9/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
 | C | Agent Dựng video | **93%** (14/15) | Mã xong, chờ cảnh quay thật | **Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ** |
-| D | Agent Kiểm duyệt | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế khi Agent C dựng được video thật đầu tiên |
+| D | Agent Kiểm duyệt | **82%** (9/11) | Mã xong, chờ video thật | **Khởi động lại máy chủ**; kiểm video thật đầu tiên khi Agent C dựng được |
 | E | Agent Học hỏi | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế; đã có dữ liệu bản trước–sau để học |
 | — | Báo cáo tài chính 07:00 hằng ngày | **0%** (0/3) | Chưa bắt đầu | Làm sau khi Agent A ổn định |
 
 ```
 Nền tảng   █████████████░░░░░░░  64%
 Agent A    ███████████████░░░░░  75%
-Agent B    █████████░░░░░░░░░░░  47%
+Agent B    ███████████░░░░░░░░░  53%
 Agent C    ███████████████████░  93%
-Agent D    ███░░░░░░░░░░░░░░░░░  14%
+Agent D    ████████████████░░░░  82%
 Agent E    ███░░░░░░░░░░░░░░░░░  14%
 BC 07:00   ░░░░░░░░░░░░░░░░░░░░   0%
-TỔNG       ███████████░░░░░░░░░  57%  (43/76 đầu việc)
+TỔNG       █████████████░░░░░░░  65%  (52/80 đầu việc)
 ```
 
 ---
@@ -47,7 +47,8 @@ TỔNG       ███████████░░░░░░░░░  57%  
 - [x] Đồng ý tải công cụ nhận dạng giọng nói và phông chữ Be Vietnam Pro — 13/12
 - [x] Khi bấm "Cần sửa" video: dùng chỉnh tay (bản 1); để Claude tự đọc ghi chú (bản 2) chọn sau
 - [ ] ⏳ Gửi 15–30 video mẫu vào `VIDEO/Video mẫu/` → cần để chỉnh phong cách, logo, nhạc
-- [ ] ⏳ Chốt danh sách câu cấm và câu lưu ý cuối video (đang dùng bản tạm)
+- [x] Chốt danh sách câu cấm và câu lưu ý cuối video — 13/12 (35 câu cấm, 16 câu cần người xem, câu lưu ý chữ 4 giây cuối)
+- [x] Duyệt ADR-0013 (Agent Kiểm duyệt) — 13/12
 - [ ] ⏳ Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent?
 - [ ] ⏳ Đăng ký khóa USDA (nếu vẫn muốn dùng nguồn này)
 - [ ] ⏳ Lưu lại văn bản/email MXV đồng ý cho dùng số liệu làm căn cứ
@@ -96,7 +97,7 @@ TỔNG       ███████████░░░░░░░░░  57%  
 
 👉 **Việc tiếp theo:** theo dõi 2 tuần chạy thật; mở nguồn Hải quan khi Director sẵn sàng; làm trang xem số liệu.
 
-### B. Agent Biên tập nội dung — 47%
+### B. Agent Biên tập nội dung — 53%
 
 **Thiết kế**
 - [x] Tài liệu yêu cầu và ADR-0011 — Director duyệt cả 6 phần
@@ -112,7 +113,7 @@ TỔNG       ███████████░░░░░░░░░  57%  
 - [ ] **Khởi động lại máy chủ** để nút Duyệt/Cần sửa trên Telegram lưu bản trước–sau
 - [ ] **Thứ Hai 14/12: chuyển 4 lịch sang đọc sổ tay** (nội dung mới đã soạn, bản cũ đã lưu)
 - [ ] Cập nhật ADR-0008 sau khi chuyển lịch
-- [ ] Danh sách câu cấm chính thức — ⏳ chờ Director
+- [x] Danh sách câu cấm chính thức — 13/12, sổ tay bản 2 (mục 12–14)
 
 **Nghiệm thu chạy thật (14–27/12)**
 - [ ] 100% lần "Cần sửa" có cặp bản trước–sau
@@ -148,17 +149,28 @@ TỔNG       ███████████░░░░░░░░░  57%  
 
 👉 **Việc tiếp theo:** Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ; Claude chạy nghiệm thu.
 
-### D. Agent Kiểm duyệt — 14%
+### D. Agent Kiểm duyệt — 82%
 
-- [x] Có sẵn phần kiểm tra kỹ thuật cũ (độ phân giải, thời lượng)
-- [ ] Tài liệu yêu cầu và ADR
-- [ ] Kiểm tra nội dung theo danh sách câu cấm
-- [ ] Đối chiếu số liệu với kho đã xác minh
-- [ ] Phiếu kiểm tra kèm từng video
-- [ ] Bài kiểm tra tự động
-- [ ] Chạy thật
+**Thiết kế**
+- [x] Phần kiểm tra kỹ thuật cũ (độ phân giải, thời lượng)
+- [x] Tài liệu yêu cầu và ADR-0013
+- [x] Director chốt câu cấm, câu lưu ý cuối video, mức chặn — 13/12
 
-👉 **Việc tiếp theo:** viết thiết kế khi Agent C đã ra được video đầu tiên.
+**Xây dựng**
+- [x] Kiểm câu cấm trong lời nói, phụ đề và chữ trên hình
+- [x] Đối chiếu số liệu với kho đã xác minh (đúng giá trị, đúng ngày, không dùng số nội bộ)
+- [x] Kiểm khớp kịch bản đã duyệt và cảnh quay gốc không bị đổi
+- [x] Phiếu kiểm tra kèm từng video, hiện cạnh nút Duyệt (Đạt / Chưa đạt / Cần người xem)
+- [x] Agent Dựng video gọi Agent Kiểm duyệt; chỉ Agent D hoặc Director nộp video
+- [x] Bài kiểm tra tự động: 48 bài mới, toàn bộ 182 bài đạt
+
+> Bảng phiếu và tài khoản Agent D đã tạo trên dữ liệu thật; cần **khởi động lại máy chủ** để chạy mã mới.
+
+**Nghiệm thu chạy thật**
+- [ ] Kiểm video thật đầu tiên trong 5 phút, Director đồng ý phiếu — ⏳ chờ cảnh quay thật
+- [ ] Chạy thật 2 tuần không lọt câu cấm hoặc số sai
+
+👉 **Việc tiếp theo:** khởi động lại máy chủ; khi Agent C dựng video thật đầu tiên, Agent D tự kiểm và Claude đo nghiệm thu.
 
 ### E. Agent Học hỏi — 14%
 
@@ -186,6 +198,8 @@ TỔNG       ███████████░░░░░░░░░  57%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Agent Kiểm duyệt: kiểm kỹ thuật, khớp kịch bản, số liệu, câu cấm, cảnh gốc; phiếu cạnh nút Duyệt; chỉ Agent D hoặc Director nộp video (182 bài kiểm tra đạt) | D |
+| 2026-12-13 | Director duyệt ADR-0013, chốt 35 câu cấm, 16 câu cần người xem, câu lưu ý cuối video | D |
 | 2026-12-13 | Agent Dựng video: cắt ghép, làm sạch giọng, phụ đề theo kịch bản đã duyệt, chữ lớn, chép vào Hoàn thành sau duyệt (134 bài kiểm tra đạt) | C |
 | 2026-12-13 | Director duyệt ADR-0012 và bộ tiêu chuẩn dựng bản 1; thêm làm sạch giọng | C |
 | 2026-12-13 | Lập bảng theo dõi này và trang tiến độ | Chung |

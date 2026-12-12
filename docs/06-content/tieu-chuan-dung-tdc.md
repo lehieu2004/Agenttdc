@@ -1,6 +1,6 @@
 # Bộ tiêu chuẩn dựng TDC — bản 1
 
-**Phiên bản:** 1 (tạm thời)
+**Phiên bản:** 1.1 (tạm thời; 1.1 ngày 2026-12-13 thêm câu lưu ý cuối video, mục 10)
 **Trạng thái:** Director duyệt 2026-12-13. Sẽ lên bản 2 khi Director gửi video mẫu vào `VIDEO/Video mẫu/`.
 **Ngày:** 2026-12-13
 **Người dùng tài liệu:** Agent Dựng video (Agent C) đọc mỗi lần dựng; Agent Kiểm duyệt (Agent D) dùng để chấm; Agent Học hỏi (Agent E) đề xuất sửa.
@@ -114,7 +114,7 @@ Phiếu đo ghi thêm: độ ồn nền trước và sau làm sạch (dB). Nếu
 | Mục | Giá trị |
 |---|---|
 | Logo | **Tắt ở bản 1**, chờ Director gửi tệp. Khi bật: góc trên phải trong vùng an toàn, rộng 140 điểm ảnh, mờ 85% |
-| Câu lưu ý cuối video | Theo sổ tay biên tập khi Director chốt; Agent C hiện chữ ở 3 giây cuối nếu kịch bản có |
+| Câu lưu ý cuối video | **Luôn hiện** ở 4 giây cuối mọi video, đúng nguyên văn sổ tay biên tập mục 14 (Director chốt 2026-12-13, ADR-0013). Chữ trắng cỡ 40 trên nền đen trong suốt 60%, giữa khung, trong dải y 1000–1300 (trong vùng an toàn, phía trên phụ đề, không chồng phụ đề), tối đa 4 dòng. Không phụ thuộc kịch bản; Director không phải nói. Agent D kiểm có đủ và đúng chữ |
 
 ## 11. Điều Agent C phải ghi lại cho mỗi video
 

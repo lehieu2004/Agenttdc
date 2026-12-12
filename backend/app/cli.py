@@ -19,6 +19,10 @@ Video editor agent, Agent C (ADR-0012):
                                                      script and send it to the Dashboard for approval
     python -m app.cli video-runs [--folder 1]        every edit with its measurements, JSON
 
+Quality control agent, Agent D (ADR-0013):
+    python -m app.cli qc-video <version_id>          check again a draft video (Agent C calls this itself)
+    python -m app.cli qc-reports [--version ...]     check reports, newest first, JSON
+
 Market data agent (ADR-0010):
     python -m app.cli market-collect                 collect from allowed sources and verify
     python -m app.cli market-facts --commodity ROBUSTA --since 2026-12-01
@@ -77,6 +81,10 @@ def main() -> None:
     ve.add_argument("--note", default="", help="The Director's revision note that led to this edit")
     vr = commands.add_parser("video-runs", help="Every video edit with its measurements, as JSON")
     vr.add_argument("--folder", default=None)
+    qv = commands.add_parser("qc-video", help="Agent D: check a draft video version again")
+    qv.add_argument("version_id", help="Version id as shown on the Dashboard, e.g. 1a2b3c4d-v2")
+    qr = commands.add_parser("qc-reports", help="Agent D check reports, newest first, as JSON")
+    qr.add_argument("--version", default="", help="Only this version id")
     commands.add_parser("market-collect", help="Collect market data from allowed sources")
     facts = commands.add_parser("market-facts", help="Facts that may be quoted, as JSON")
     facts.add_argument("--commodity")
@@ -109,6 +117,9 @@ def main() -> None:
             return
         if args.command.startswith("video-"):
             _video_command(db, args)
+            return
+        if args.command.startswith("qc-"):
+            _qc_command(db, args)
             return
         if args.command.startswith("market-"):
             _market_command(db, args)
@@ -196,8 +207,36 @@ def _video_command(db, args) -> None:
                          overrides=overrides, revision_note=args.note)
     except (VideoEditError, ValueError) as exc:
         sys.exit(f"Không dựng được: {exc}")
-    print("Đã gửi lên Bảng điều khiển, chờ Director duyệt.")
-    _print({"metrics": json.loads(run.metrics), "warnings": json.loads(run.warnings)})
+    from app.qc.service import latest_report, report_out
+
+    report = report_out(latest_report(db, run.asset_version_id)) if run.asset_version_id else None
+    outcome = (report or {}).get("outcome")
+    print({"SUBMITTED": "Agent Kiểm duyệt đã kiểm và gửi lên Bảng điều khiển, chờ Director duyệt.",
+           "RETURNED": "Agent Kiểm duyệt trả lại video (có mục chặn). Xem phiếu trên Bảng điều khiển.",
+           "ERROR": "Agent Kiểm duyệt không kiểm được; video vẫn là bản nháp. Xem phiếu."}.get(outcome, "Đã dựng."))
+    _print({"metrics": json.loads(run.metrics), "warnings": json.loads(run.warnings),
+            "qc": {k: report[k] for k in ("verdict", "outcome", "counts")} if report else None})
+
+
+def _qc_command(db, args) -> None:
+    from app.db.models import AssetVersion, QcReport
+    from app.qc.service import QcError, check_version, report_out
+
+    if args.command == "qc-reports":
+        query = select(QcReport).order_by(QcReport.created_at.desc()).limit(50)
+        if args.version:
+            query = query.where(QcReport.version_id == args.version)
+        _print([report_out(r) for r in db.scalars(query)])
+        return
+    asset = db.scalar(select(AssetVersion).where(AssetVersion.version_id == args.version_id))
+    if asset is None:
+        sys.exit(f"Không có phiên bản {args.version_id}.")
+    try:
+        print(f"Agent Kiểm duyệt đang kiểm {args.version_id}... (vài phút)")
+        report = check_version(db, asset.id)
+    except QcError as exc:
+        sys.exit(f"Không kiểm được: {exc}")
+    _print(report_out(report))
 
 
 READ_ONLY_MARKET_COMMANDS = {"market-facts", "market-attention", "market-sources"}

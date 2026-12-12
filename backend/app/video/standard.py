@@ -5,7 +5,7 @@ Overrides; every run records the values it really used.
 """
 from dataclasses import asdict, dataclass, field
 
-STANDARD_VERSION = "1"
+STANDARD_VERSION = "1.1"  # 1.1: end-of-video notice (ADR-0013)
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 MIN_DURATION_SEC = 60.0  # must be strictly longer (ADR-0004)
@@ -34,6 +34,9 @@ BIG_TEXT_SIZE = 96
 BIG_TEXT_TOP = 300
 BIG_TEXT_SEC = (2.5, 4.0)
 NOTE_TEXT_SIZE = 44
+LEGAL_TEXT_SIZE = 40  # end-of-video notice, standard section 10
+LEGAL_TOP = 1000
+LEGAL_SEC = 4.0
 INSERT_MAX = 900
 INSERT_CENTER_Y = 860
 SAFE_X = (60, 960)

@@ -28,6 +28,7 @@ def init_and_seed() -> dict[str, str]:
             ("sysadmin", "System Admin", UserRole.SYSTEM_ADMIN.value, None),
             ("media_agent", "Media Production Agent", UserRole.AGENT_SERVICE.value, dept.id),
             ("market_data_agent", "Agent Dữ liệu thị trường", UserRole.MARKET_DATA_AGENT.value, fin.id),
+            ("qc_agent", "Agent Kiểm duyệt", UserRole.QC_AGENT.value, dept.id),
         ]
         created_ids: dict[str, str] = {"department_media_id": dept.id}
         for username, display_name, role, dept_id in baseline_users:
@@ -46,7 +47,9 @@ def init_and_seed() -> dict[str, str]:
         baseline_agents = [
             ("media_strategist", "Media Strategist & Script Agent", "Sinh Brief, Kịch bản & Storyboard"),
             ("media_producer", "Media Production Worker", "Render hình ảnh/video bằng Pillow & FFmpeg"),
-            ("ai_controller_qc", "AI Controller (Media QC)", "Kiểm tra thông số kỹ thuật qua FFprobe"),
+            ("ai_controller_qc", "Agent Kiểm duyệt (Agent D)",
+             "Kiểm video trước khi tới Director: kỹ thuật, khớp kịch bản đã duyệt, số liệu, câu cấm, cảnh gốc; "
+             "ghi phiếu, không tự duyệt (ADR-0013)"),
         ]
         baseline_agents = [(code, name, desc, dept.id) for code, name, desc in baseline_agents]
         baseline_agents.append(
@@ -73,6 +76,10 @@ def init_and_seed() -> dict[str, str]:
                         can_approve=False,
                     )
                 )
+
+        qc = db.scalar(select(Agent).where(Agent.code == "ai_controller_qc"))
+        if qc is not None and qc.name == "AI Controller (Media QC)":
+            qc.name, qc.role_description = next((n, d) for c, n, d, _ in baseline_agents if c == "ai_controller_qc")
 
         db.commit()
         sync_catalog(db)
