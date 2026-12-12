@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.models import ApprovalRequest, ApprovalStatus, Department, Task, User
-from app.market.catalog import banned_phrases, source_config
+from app.market.catalog import banned_phrases, commodity_config, source_config
 from app.market.collector import AGENT_CODE, market_agent
 from app.market.models import (
     CITABLE,
@@ -41,6 +41,15 @@ INSIGHT_KINDS = {"highlights": "Ba điều đáng chú ý", "risk": "Góc quản
 InsightWriter = Callable[[list[dict]], dict | None]
 
 
+def is_daily(metric: str) -> bool:
+    """Daily price series: the bulletin shows the week's last value and change, not every day."""
+    return metric == "settlement_price" or metric.startswith("ico_")
+
+
+def _daily_metrics_in_db(db: Session) -> list[str]:
+    return [m for m in db.scalars(select(MarketFact.metric).distinct()) if is_daily(m)] or ["settlement_price"]
+
+
 class BannedPhraseError(ValueError):
     """The bulletin contains a phrase that reads like trading advice."""
 
@@ -66,12 +75,14 @@ def _week_facts(db: Session, monday: date) -> tuple[list[str], list[str], list[d
     active = db.scalars(
         select(MarketCommodity).where(MarketCommodity.is_active.is_(True)).order_by(MarketCommodity.code)
     ).all()
-    for commodity in active:
+    for commodity, metric in (
+        (c, m) for c in active for m in commodity_config(c).get("metrics", {}) if is_daily(m)
+    ):
         prices = db.scalars(
             select(MarketFact)
             .where(
                 MarketFact.commodity_code == commodity.code,
-                MarketFact.metric == "settlement_price",
+                MarketFact.metric == metric,
                 MarketFact.status.in_(CITABLE),
                 MarketFact.period >= monday.isoformat(),
                 MarketFact.period <= sunday.isoformat(),
@@ -80,14 +91,12 @@ def _week_facts(db: Session, monday: date) -> tuple[list[str], list[str], list[d
         ).all()
         if prices:
             last = prices[-1]
-            line = (
-                f"- {commodity.name_vi}: {last.value_text} {last.unit} ({last.detail.lower()} {_vi(last.period)})"
-            )
+            line = f"- {commodity.name_vi}: {last.value_text} {last.unit}"
             ids = [short_id(last.id)]
             if len(prices) > 1 and prices[0].value:
                 first = prices[0]
                 change = (last.value - first.value) / first.value * 100
-                line += f"; so với {first.value_text} phiên {_vi(first.period)}: {_fmt(change)}"
+                line += f" (so với {first.value_text} ngày {_vi(first.period)}: {_fmt(change)})"
                 ids.insert(0, short_id(first.id))
             line += f" — {citation(last, sources[last.source_code])} [{', '.join('F:' + i for i in ids)}]"
             price_lines.append(line)
@@ -102,7 +111,7 @@ def _week_facts(db: Session, monday: date) -> tuple[list[str], list[str], list[d
     others = db.scalars(
         select(MarketFact)
         .where(
-            MarketFact.metric != "settlement_price",
+            MarketFact.metric.not_in(_daily_metrics_in_db(db)),
             MarketFact.status.in_(CITABLE),
             MarketFact.published_at >= start,
             MarketFact.published_at < start + timedelta(days=7),
@@ -191,7 +200,7 @@ def build_bulletin(db: Session, monday: date, writer: InsightWriter | None = cla
     waiting = [a for a in attention if a["status"] == FactStatus.RAW.value]
 
     out = [f"# Bản tin thị trường tuần {_vi(monday.isoformat())} – {_vi(friday.isoformat())}", "", f"_{DISCLAIMER}_", ""]
-    out += ["## PHẦN A — DỮ KIỆN (có nguồn, đã xác minh)", "", "### Giá thanh toán trong tuần"]
+    out += ["## PHẦN A — DỮ KIỆN (có nguồn, đã xác minh)", "", "### Giá trong tuần (giá thanh toán MXV, giá chỉ báo ICO)"]
     out += price_lines or ["- Chưa có giá đã xác minh trong tuần."]
     out += ["", "### Số liệu mới công bố trong tuần"]
     out += other_lines or ["- Không có."]

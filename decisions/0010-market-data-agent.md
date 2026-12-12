@@ -44,9 +44,15 @@ Director đồng ý toàn bộ đề xuất ở mục 9 của PRD:
 - 29 bài kiểm tra trong `backend/tests/test_market.py`.
 
 ## Chưa làm
-- Tất cả nguồn vẫn ở trạng thái `CHUA_KIEM_TRA` nên chưa lấy gì: chờ Director đổi trạng thái sau khi có trả lời của MXV, ICO…
-- Bộ đọc tự động cho ICO, USDA, Hải quan: hiện nhập qua lệnh `market-import` (người hoặc AI đề xuất con số, máy kiểm tra nguyên văn). Đọc PDF cần cài thêm thư viện `pypdf`; chưa cài thì dữ kiện từ PDF giữ RAW.
-- Đặt lịch chạy trong Windows Task Scheduler; giao diện Dashboard cho kho số liệu và đổi điều khoản nguồn.
+- ICO và Hải quan đã có bộ đọc tự động nhưng nguồn còn khóa (`CHUA_KIEM_TRA`): ICO chờ trả lời thư, Hải quan chờ Director mở.
+- USDA chưa tự động được: trang chặn chương trình (403) và tên miền dữ liệu không phân giải được từ máy này.
+- Giao diện Dashboard cho kho số liệu và đổi điều khoản nguồn.
+
+## Bổ sung ngày 2026-12-12 (lần 2)
+- Bảng đã tạo trong cơ sở dữ liệu thật; Director đã mở nguồn MXV `DUOC_DANG_CONG_KHAI`.
+- Bộ đọc ICO (`readers/ico.py`) và Hải quan (`readers/customs.py`), thư viện `pypdf`.
+- 3 tác vụ Windows Task Scheduler (thư mục `TDC`): thu thập 07:30 và 17:30 thứ Hai–Sáu, bản tin 17:00 thứ Sáu.
+- **Director chốt:** mở nguồn Hải quan ở mức `DUOC_DANG_CONG_KHAI`, ghi nguồn "Cục Hải quan". Trạng thái đổi khi Director chạy lệnh `market-source-terms` (cần mật khẩu Director).
 - Cập nhật các lịch của Agent B để đọc kho thay vì tự tìm số liệu (thuộc phiên Agent B).
 
 ## Hệ quả

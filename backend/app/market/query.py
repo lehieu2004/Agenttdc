@@ -1,4 +1,5 @@
 """What Agent B (and anyone else) may quote: VERIFIED or APPROVED facts, with a ready citation."""
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -8,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.market.models import CITABLE, FactStatus, MarketCommodity, MarketFact, MarketSource, TermsStatus
 
 VN = ZoneInfo("Asia/Ho_Chi_Minh")
+_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def short_id(fact_id: str) -> str:
@@ -15,11 +17,14 @@ def short_id(fact_id: str) -> str:
 
 
 def citation(fact: MarketFact, source: MarketSource) -> str:
-    period = fact.period
-    if len(period) == 10 and period[4] == "-":
-        period = datetime.fromisoformat(period).strftime("%d/%m/%Y")
-    detail = f", {fact.detail}" if fact.detail else ""
-    return f"theo {source.citation_name}{detail}, {period}"
+    parts = [f"theo {source.citation_name}"]
+    if fact.detail:
+        parts.append(fact.detail)
+    if _DAY.match(fact.period):
+        parts.append(datetime.fromisoformat(fact.period).strftime("%d/%m/%Y"))
+    elif not fact.detail:
+        parts.append(f"kỳ {fact.period}")
+    return ", ".join(parts)
 
 
 def fact_row(fact: MarketFact, source: MarketSource, commodity: MarketCommodity) -> dict:

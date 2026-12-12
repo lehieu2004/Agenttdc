@@ -287,11 +287,15 @@ Các mục sau cần kiểm tra bằng trình duyệt hoặc hỏi trực tiếp
 | Quy tắc xác minh 4.3, chống trùng 4.4 | ✅ `verification.py` |
 | Chỉ đọc tên miền được phép, tôn trọng robots.txt | ✅ `fetcher.py`. MXV cấm `/api/` trong robots.txt nên chỉ đọc trang công khai |
 | Bộ đọc giá MXV | ✅ `readers/mxv.py`, đã chạy thử trên trang thật: đọc được Arabica, Robusta, TSR20. **Cao su RSS3 không có giá thanh toán trên bảng chạy chữ của trang**, cần tìm trang khác |
-| ICO, USDA, Hải quan | 🟡 Nhập bằng `market-import` (đề xuất con số, máy kiểm tra nguyên văn). Chưa có bộ đọc tự động; đọc PDF cần cài `pypdf` |
+| ICO | ✅ `readers/ico.py`: đọc tự động tệp PDF giá chỉ báo I-CIP của tháng (giá tổng hợp và 4 nhóm), đã chạy thử trên tệp thật. Nguồn vẫn khóa chờ ICO trả lời |
+| Hải quan | ✅ `readers/customs.py`: dò tệp PDF sơ bộ theo kỳ nửa tháng và theo tháng bằng quy luật tên tệp (trang Hải quan không có danh mục đọc được bằng máy), đọc lượng và trị giá xuất khẩu cà phê. Chạy thử 2026-12-12: tìm đúng 3 tệp tháng 11/2026 với 21 lần hỏi. Nguồn vẫn khóa chờ Director mở |
+| USDA | ❌ Không tự động được từ máy này: fas.usda.gov trả lỗi 403 cho chương trình, apps.fas.usda.gov không phân giải được tên miền (2026-12-12). Không tìm cách vượt chặn |
+| Đọc PDF | ✅ Đã cài `pypdf` 7.3.1 vào môi trường backend và thêm vào `requirements.txt` |
 | Lệnh cho Agent B | ✅ `python -m app.cli market-facts` |
 | Bản tin tuần, nộp Approval Engine, Telegram | ✅ `bulletin.py`, lệnh `market-bulletin`. Không có khóa Claude API thì bản tin chỉ có phần dữ kiện |
 | Đổi trạng thái điều khoản nguồn | ✅ chỉ Director, lệnh `market-source-terms` hỏi mật khẩu Director |
-| Đặt lịch chạy | ❌ Chưa tạo tác vụ trong Windows Task Scheduler |
+| Đặt lịch chạy | ✅ 3 tác vụ trong Windows Task Scheduler, thư mục `TDC`: thu thập 07:30 và 17:30 thứ Hai–Sáu (`backend/scripts/market-collect.cmd`); thu thập rồi soạn bản tin 17:00 thứ Sáu (`market-bulletin.cmd`). Nhật ký ở `backend/logs/`. Tác vụ chỉ chạy khi máy bật và người dùng đã đăng nhập |
 | Giao diện Dashboard cho kho số liệu | ❌ Bản tin duyệt được ở Approval Center sẵn có; chưa có trang riêng |
-| Tiêu chí 8.1 | ✅ 29 bài kiểm tra trong `backend/tests/test_market.py`; toàn bộ 84 bài kiểm tra của backend đạt |
+| Cơ sở dữ liệu thật | ✅ Đã chạy `python -m app.db.seed` (2026-12-12); nguồn MXV đã được Director mở `DUOC_DANG_CONG_KHAI` |
+| Tiêu chí 8.1 | ✅ 33 bài kiểm tra trong `backend/tests/test_market.py`; toàn bộ 88 bài kiểm tra của backend đạt |
 | Tiêu chí 8.2 | ❌ Chỉ đo được sau khi bật nguồn và chạy thật 2 tuần |

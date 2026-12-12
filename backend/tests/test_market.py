@@ -196,7 +196,7 @@ def test_collecting_twice_adds_nothing(env) -> None:
     collector.collect(db, web.fetcher(), today=date(2026, 12, 9))
     before = (db.query(MarketFact).count(), db.query(MarketRawItem).count())
     summary = collector.collect(db, web.fetcher(), today=date(2026, 12, 9))
-    assert summary["sources"]["MXV"] == {"new_document": False, "facts_new": 0}
+    assert summary["sources"]["MXV"] == {"documents": 1, "new_documents": 0, "facts_new": 0}
     assert (db.query(MarketFact).count(), db.query(MarketRawItem).count()) == before
 
 
@@ -478,3 +478,73 @@ def test_config_keeps_every_group_but_only_coffee_is_on() -> None:
     assert {r["code"] for r in rows if r["is_active"]} == {"COFFEE", "ARABICA", "ROBUSTA"}
     for r in rows:
         assert r["metrics"] and all(m.get("unit") for m in r["metrics"].values()), r["code"]
+
+
+# ---- ICO and Customs readers ------------------------------------------------------------------
+
+ICIP_TEXT = """ICO Indicator Prices - December 2026 (I-CIP)
+In US cents/lb
+I-CIP Colombian  Milds Other Milds Brazilian  Naturals Robustas
+1-Dec 237.85 331.15 311.38 269.76 143.01
+2-Dec 240.06 334.10 314.34 272.53 144.10
+11-Dec
+Average 238.95 332.62 312.86 271.14 143.55
+"""
+
+CUSTOMS_HALF = """CỤC HẢI QUAN
+XUẤT KHẨU HÀNG HÓA THEO KỲ
+Kỳ 1 tháng 11 năm 2026
+Sơ bộ
+ 2.188.092.594 462.476 430.584.329Tấn 4 Cà phê  94.560
+ 610.440.931 337.149 106.851.157Tấn 24 Cao su  55.973
+"""
+
+CUSTOMS_MONTH = """CỤC HẢI QUAN
+Tháng 11 năm 2026
+XUẤT KHẨU HÀNG HÓA THEO THÁNG
+Sơ bộ
+ 4 Cà phê Tấn  189.894  822.538.422  782.017  3.578.105.898-15,2 -17,5 11,7 -9,8
+"""
+
+
+def test_ico_daily_prices_are_read_and_verified(env) -> None:
+    db, users, web = env
+    allow(db, users, "ICO")
+    web.pages["https://ico.org/documents/I-CIP.pdf"] = (ICIP_TEXT, "text/plain")
+    summary = collector.collect(db, web.fetcher(), today=date(2026, 12, 3))
+    assert summary["sources"]["ICO"]["facts_new"] == 10  # 2 days x 5 columns; empty day and average skipped
+    composite = citable_facts(db, commodity="COFFEE", metric="ico_composite_price")
+    assert [(r["period"], r["value"]) for r in composite] == [("2026-12-02", 240.06), ("2026-12-01", 237.85)]
+    robustas = citable_facts(db, metric="ico_group_robustas")[0]
+    assert robustas["value"] == 144.10 and robustas["citation"].startswith("theo Tổ chức Cà phê Quốc tế (ICO)")
+
+
+def test_customs_files_are_found_by_name_and_read(env) -> None:
+    db, users, web = env
+    allow(db, users, "VN_CUSTOMS")
+    base = "https://files.customs.gov.vn/CustomsCMS/TONG_CUC"
+    web.pages[f"{base}/2026/11/18/2026-T11K1-1X(VN-SB).pdf"] = (CUSTOMS_HALF, "text/plain")
+    web.pages[f"{base}/2026/12/4/2026-t11-2x(vn-sb).pdf"] = (CUSTOMS_MONTH, "text/plain")
+    summary = collector.collect(db, web.fetcher(), today=date(2026, 12, 12))
+    assert summary["sources"]["VN_CUSTOMS"]["documents"] == 2
+    rows = {(r["period"], r["metric"]): r for r in citable_facts(db, commodity="COFFEE")}
+    assert rows[("2026-11/K1", "export_volume")]["value"] == 94560
+    assert rows[("2026-11/K1", "export_value")]["value"] == 430584329
+    assert rows[("2026-11", "export_volume")]["value"] == 189894
+    assert rows[("2026-11", "export_value")]["citation"] == "theo Cục Hải quan, số liệu sơ bộ tháng 11/2026"
+    assert citable_facts(db, commodity="RUBBER") == []  # rubber is not active
+    k1 = db.scalar(select(MarketRawItem).where(MarketRawItem.url.contains("T11K1")))
+    assert k1.published_at is not None  # the upload day in the folder name
+
+    asked = len(web.requests)
+    collector.collect(db, web.fetcher(), today=date(2026, 12, 12))
+    found_again = [u for u in web.requests[asked:] if "T11K1" in u or "t11-2x" in u]
+    assert found_again == []  # periods already stored are not searched again
+
+
+def test_unexpected_layouts_give_no_numbers() -> None:
+    from app.market.readers.customs import read_table
+    from app.market.readers.ico import read_icip
+
+    assert read_icip("Some other PDF\n1-Dec 1.00 2.00 3.00 4.00 5.00", "COFFEE", {"ico_composite_price"}) == []
+    assert read_table(CUSTOMS_HALF.replace("Sơ bộ", "Chính thức"), {"Cà phê": "COFFEE"}, "r") == []

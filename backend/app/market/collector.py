@@ -8,8 +8,11 @@ from sqlalchemy.orm import Session
 from app.db.models import AgentRun, User, UserRole
 from app.market.catalog import commodity_config, source_config
 from app.market.fetcher import Fetched, Fetcher, FetchRefused, store_raw
-from app.market.models import USABLE_TERMS, MarketCommodity, MarketFact, MarketSource
-from app.market.readers.mxv import read_price_tape
+from app.market.models import USABLE_TERMS, MarketCommodity, MarketFact, MarketRawItem, MarketSource
+from app.market.readers.customs import read_table as read_customs_table
+from app.market.readers.customs import targets as customs_targets
+from app.market.readers.ico import read_icip
+from app.market.readers.mxv import VN, read_price_tape
 from app.market.verification import Candidate, add_candidate
 
 AGENT_CODE = "market_data_agent"
@@ -32,15 +35,47 @@ def _unit_by_mxv_code(db: Session) -> dict[str, tuple[str, str]]:
     return result
 
 
-def _read(db: Session, source: MarketSource, fetched: Fetched) -> list[Candidate]:
+def _active_metrics(db: Session) -> dict[str, tuple[MarketCommodity, dict]]:
+    return {
+        item.code: (item, commodity_config(item))
+        for item in db.scalars(select(MarketCommodity).where(MarketCommodity.is_active.is_(True)))
+    }
+
+
+def _read(db: Session, source: MarketSource, fetched: Fetched, raw: MarketRawItem) -> list[Candidate]:
+    """Turn one stored document into candidate facts, by the source's reader."""
     reader = source_config(source).get("reader", "")
+    active = _active_metrics(db)
     if reader == "mxv_price_tape":
         return read_price_tape(fetched.content.decode("utf-8", errors="replace"), _unit_by_mxv_code(db))
+    if reader == "ico_icip":
+        coffee = active.get("COFFEE")
+        return read_icip(raw.text_content, "COFFEE", set(coffee[1].get("metrics", {}))) if coffee else []
+    if reader == "vn_customs_periodic":
+        names = {cfg["customs_name"]: code for code, (_, cfg) in active.items() if cfg.get("customs_name")}
+        return read_customs_table(raw.text_content, names, release=fetched.url.rsplit("/", 1)[-1].lower())
     return []
 
 
-def _save(db: Session, actor: User, source: MarketSource, fetched: Fetched, candidates_for) -> dict:
-    raw, new_doc = store_raw(db, source=source, fetched=fetched)
+def _documents(db: Session, source: MarketSource, fetcher: Fetcher, today: date) -> list[tuple[str, datetime | None]]:
+    """URLs to fetch for a source: fixed ones from config, plus files found by trying known names."""
+    config = source_config(source)
+    found: list[tuple[str, datetime | None]] = [(url, None) for url in config.get("urls", [])]
+    if config.get("reader") == "vn_customs_periodic":
+        done = set(db.scalars(select(MarketFact.period).where(MarketFact.source_code == source.code).distinct()))
+        for target in customs_targets(today, done):
+            for url, upload_day in target.urls:
+                if fetcher.exists(source, url):
+                    found.append((url, datetime.combine(upload_day, datetime.min.time(), VN)))
+                    break
+    return found
+
+
+def _save(
+    db: Session, actor: User, source: MarketSource, fetched: Fetched, candidates_for,
+    published_at: datetime | None = None,
+) -> dict:
+    raw, new_doc = store_raw(db, source=source, fetched=fetched, published_at=published_at)
     counts = {"new_document": new_doc, "facts_new": 0}
     for candidate in candidates_for(raw):
         fact, created = add_candidate(db, actor=actor, source=source, raw=raw, candidate=candidate)
@@ -59,14 +94,20 @@ def collect(db: Session, fetcher: Fetcher | None = None, today: date | None = No
     db.add(run)
     db.commit()
     summary: dict = {"sources": {}, "warnings": []}
-    for source in db.scalars(select(MarketSource).order_by(MarketSource.code)):
+    for source in db.scalars(select(MarketSource).order_by(MarketSource.code)).all():
         config = source_config(source)
         if not config.get("reader"):
             continue
         if source.terms_status not in USABLE_TERMS:
             summary["sources"][source.code] = f"bỏ qua: điều khoản {source.terms_status}"
             continue
-        for url in config.get("urls", []):
+        totals: dict = {"documents": 0, "new_documents": 0, "facts_new": 0}
+        try:
+            documents = _documents(db, source, fetcher, today)
+        except FetchRefused as exc:
+            summary["warnings"].append(str(exc))
+            documents = []
+        for url, published_at in documents:
             try:
                 fetched = fetcher.fetch(source, url)
             except FetchRefused as exc:
@@ -75,8 +116,16 @@ def collect(db: Session, fetcher: Fetcher | None = None, today: date | None = No
             except Exception as exc:  # network errors must not stop the other sources
                 summary["warnings"].append(f"{source.code}: không tải được {url} ({type(exc).__name__})")
                 continue
-            counts = _save(db, actor, source, fetched, lambda _raw, f=fetched, s=source: _read(db, s, f))
-            summary["sources"][source.code] = counts
+            counts = _save(
+                db, actor, source, fetched,
+                lambda raw, f=fetched, s=source: _read(db, s, f, raw),
+                published_at=published_at,
+            )
+            totals["documents"] += 1
+            totals["new_documents"] += int(counts.pop("new_document"))
+            for key, value in counts.items():
+                totals[key] = totals.get(key, 0) + value
+        summary["sources"][source.code] = totals
 
     summary["warnings"].extend(_stale_sources(db, today))
     run.status = "COMPLETED"
@@ -126,5 +175,7 @@ def import_document(
             result.append(Candidate(**data))
         return result
 
-    return _save(db, actor, source, fetched, build)
+    counts = _save(db, actor, source, fetched, build)
+    counts["new_document"] = bool(counts["new_document"])
+    return counts
 

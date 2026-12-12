@@ -96,13 +96,24 @@ class Fetcher:
             self._robots[base] = parser
         return self._robots[base].can_fetch(USER_AGENT, url)
 
-    def fetch(self, source: MarketSource, url: str) -> Fetched:
+    def _check(self, source: MarketSource, url: str) -> None:
         if source.terms_status not in USABLE_TERMS:
             raise FetchRefused(f"Nguồn {source.code} chưa được phép dùng ({source.terms_status})")
         if not host_allowed(url, source.domain_list()):
             raise FetchRefused(f"{url} không thuộc tên miền được phép của {source.code}")
         if not self._robots_allow(url):
             raise FetchRefused(f"robots.txt của trang không cho phép đọc {url}")
+
+    def exists(self, source: MarketSource, url: str) -> bool:
+        """Ask whether a file is there without downloading it (same rules as fetch)."""
+        self._check(source, url)
+        try:
+            return self.client.head(url).status_code == 200
+        except httpx.HTTPError:
+            return False
+
+    def fetch(self, source: MarketSource, url: str) -> Fetched:
+        self._check(source, url)
         resp = self.client.get(url)
         if resp.is_redirect:
             target = resp.headers.get("location", "")

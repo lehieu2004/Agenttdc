@@ -11,9 +11,9 @@
     },
     {
       "code": "ICO", "name": "Tổ chức Cà phê Quốc tế", "citation_name": "Tổ chức Cà phê Quốc tế (ICO)",
-      "domains": ["ico.org", "icocoffee.org"], "is_primary": true, "reader": "",
+      "domains": ["ico.org", "icocoffee.org"], "is_primary": true, "reader": "ico_icip",
       "urls": ["https://ico.org/documents/I-CIP.pdf"],
-      "access_method": "PDF giá chỉ báo hằng ngày và báo cáo thị trường tháng; nhập qua lệnh market-import.",
+      "access_method": "Tự động: tệp PDF giá chỉ báo I-CIP của tháng hiện tại (cập nhật mỗi ngày). Báo cáo thị trường tháng: nhập qua lệnh market-import.",
       "frequency": "Ngày (giá), tháng (báo cáo)", "terms_status": "CHUA_KIEM_TRA",
       "terms_note": "Báo cáo tháng miễn phí; Excel và chuỗi ngày trả phí. Không thấy điều khoản tái sử dụng (2026-12-12)."
     },
@@ -21,15 +21,15 @@
       "code": "USDA_FAS", "name": "USDA Foreign Agricultural Service", "citation_name": "Bộ Nông nghiệp Mỹ (USDA)",
       "domains": ["fas.usda.gov", "apps.fas.usda.gov"], "is_primary": true, "reader": "",
       "urls": [],
-      "access_method": "Báo cáo Coffee: World Markets and Trade (tháng 6, 12); dữ liệu PSD qua API cần khóa api.data.gov (USDA_API_KEY trong .env).",
+      "access_method": "Chưa tự động: ngày 2026-12-12 trang fas.usda.gov trả lỗi 403 cho chương trình và máy chủ apps.fas.usda.gov không phân giải được tên miền từ máy này. Nhập tay qua market-import khi truy cập được.",
       "frequency": "2 kỳ/năm", "terms_status": "CHUA_KIEM_TRA",
       "terms_note": "Tài liệu chính phủ Mỹ; chưa đọc được điều khoản PSD (2026-12-12)."
     },
     {
       "code": "VN_CUSTOMS", "name": "Cục Hải quan Việt Nam", "citation_name": "Cục Hải quan",
-      "domains": ["customs.gov.vn", "files.customs.gov.vn"], "is_primary": true, "reader": "",
+      "domains": ["customs.gov.vn", "files.customs.gov.vn"], "is_primary": true, "reader": "vn_customs_periodic",
       "urls": [],
-      "access_method": "PDF sơ bộ theo kỳ nửa tháng (biểu 013.K/BCB-TC) và số liệu tháng; nhập qua lệnh market-import.",
+      "access_method": "Tự động: dò tệp PDF sơ bộ theo kỳ nửa tháng (biểu 013.K/BCB-TC) và theo tháng (biểu 015.T/BCB-TC) bằng quy luật tên tệp, vì trang không có danh mục đọc được bằng máy.",
       "frequency": "2 kỳ/tháng + tháng", "terms_status": "CHUA_KIEM_TRA",
       "terms_note": "Số liệu thống kê nhà nước công khai; chưa đọc được trang điều khoản (2026-12-12)."
     },
