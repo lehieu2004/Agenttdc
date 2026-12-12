@@ -72,6 +72,8 @@
    cd backend; .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
    cd frontend; npm run dev
    ```
+5. **Tự chạy khi mở máy (đã cài):** `infrastructure\start-all.ps1` bật Docker, cơ sở dữ liệu, Backend `8000`, Frontend `3000` (chạy ẩn, cổng nào đang chạy thì bỏ qua). Một lối tắt trong thư mục Startup của Windows gọi tệp này mỗi lần đăng nhập. Nhật ký: `logs\start-all.log`, `backend\logs\backend.log`, `frontend\logs\frontend.log`.
+   - Cài lại / gỡ bỏ: `powershell -ExecutionPolicy Bypass -File infrastructure\install-autostart.ps1 [-Remove]`
 
 ---
 
