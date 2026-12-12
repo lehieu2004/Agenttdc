@@ -20,6 +20,7 @@ class UserRole(StrEnum):
     HUMAN_DIRECTOR = "HUMAN_DIRECTOR"
     SYSTEM_ADMIN = "SYSTEM_ADMIN"
     AGENT_SERVICE = "AGENT_SERVICE"
+    MARKET_DATA_AGENT = "MARKET_DATA_AGENT"  # Agent A, ADR-0010
 
 
 class TaskStatus(StrEnum):
@@ -224,3 +225,7 @@ class AgentRun(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+
+
+# Market data store tables (ADR-0010) register on the same metadata.
+from app.market import models as _market_models  # noqa: E402,F401

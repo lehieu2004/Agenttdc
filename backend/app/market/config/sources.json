@@ -1,0 +1,72 @@
+{
+  "_note": "terms_status ở đây chỉ là giá trị ban đầu khi nguồn được tạo lần đầu. Sau đó chỉ Director đổi được, bằng lệnh market-source-terms (hỏi mật khẩu Director). Nguồn chỉ được lấy khi trạng thái là DUOC_DUNG_NOI_BO hoặc DUOC_DANG_CONG_KHAI.",
+  "sources": [
+    {
+      "code": "MXV", "name": "Sở Giao dịch Hàng hóa Việt Nam", "citation_name": "MXV",
+      "domains": ["mxv.com.vn"], "is_primary": true, "reader": "mxv_price_tape",
+      "urls": ["https://mxv.com.vn/vi/du-lieu-giao-dich"],
+      "access_method": "Đọc bảng giá thanh toán trên trang công khai. robots.txt cấm /api/ nên không gọi API.",
+      "frequency": "Mỗi phiên", "terms_status": "CHUA_KIEM_TRA",
+      "terms_note": "Không thấy trang điều khoản (kiểm tra 2026-12-12). Giá là giá sàn gốc liên thông. Cần MXV xác nhận bằng văn bản."
+    },
+    {
+      "code": "ICO", "name": "Tổ chức Cà phê Quốc tế", "citation_name": "Tổ chức Cà phê Quốc tế (ICO)",
+      "domains": ["ico.org", "icocoffee.org"], "is_primary": true, "reader": "",
+      "urls": ["https://ico.org/documents/I-CIP.pdf"],
+      "access_method": "PDF giá chỉ báo hằng ngày và báo cáo thị trường tháng; nhập qua lệnh market-import.",
+      "frequency": "Ngày (giá), tháng (báo cáo)", "terms_status": "CHUA_KIEM_TRA",
+      "terms_note": "Báo cáo tháng miễn phí; Excel và chuỗi ngày trả phí. Không thấy điều khoản tái sử dụng (2026-12-12)."
+    },
+    {
+      "code": "USDA_FAS", "name": "USDA Foreign Agricultural Service", "citation_name": "Bộ Nông nghiệp Mỹ (USDA)",
+      "domains": ["fas.usda.gov", "apps.fas.usda.gov"], "is_primary": true, "reader": "",
+      "urls": [],
+      "access_method": "Báo cáo Coffee: World Markets and Trade (tháng 6, 12); dữ liệu PSD qua API cần khóa api.data.gov (USDA_API_KEY trong .env).",
+      "frequency": "2 kỳ/năm", "terms_status": "CHUA_KIEM_TRA",
+      "terms_note": "Tài liệu chính phủ Mỹ; chưa đọc được điều khoản PSD (2026-12-12)."
+    },
+    {
+      "code": "VN_CUSTOMS", "name": "Cục Hải quan Việt Nam", "citation_name": "Cục Hải quan",
+      "domains": ["customs.gov.vn", "files.customs.gov.vn"], "is_primary": true, "reader": "",
+      "urls": [],
+      "access_method": "PDF sơ bộ theo kỳ nửa tháng (biểu 013.K/BCB-TC) và số liệu tháng; nhập qua lệnh market-import.",
+      "frequency": "2 kỳ/tháng + tháng", "terms_status": "CHUA_KIEM_TRA",
+      "terms_note": "Số liệu thống kê nhà nước công khai; chưa đọc được trang điều khoản (2026-12-12)."
+    },
+    {
+      "code": "CONAB", "name": "Companhia Nacional de Abastecimento (Brazil)", "citation_name": "CONAB (Brazil)",
+      "domains": ["gov.br"], "is_primary": true, "reader": "",
+      "urls": [],
+      "access_method": "Bản tin ước tính vụ cà phê (PDF, tiếng Bồ Đào Nha); để đợt 2.",
+      "frequency": "4 kỳ/vụ", "terms_status": "CHUA_KIEM_TRA",
+      "terms_note": "Giấy phép CC BY-ND 3.0: trích có ghi nguồn, không chỉnh sửa rồi đăng lại.",
+      "known_releases": [{"date": "2027-01-07", "title": "CONAB: ước tính vụ cà phê 2026, kỳ 4"}]
+    },
+    {
+      "code": "VN_NSO", "name": "Cục Thống kê (Bộ Tài chính)", "citation_name": "Cục Thống kê",
+      "domains": ["nso.gov.vn"], "is_primary": true, "reader": "",
+      "urls": [], "access_method": "Báo cáo kinh tế - xã hội tháng; để đợt 2.",
+      "frequency": "Tháng", "terms_status": "CHUA_KIEM_TRA", "terms_note": "Chưa đọc được trang (2026-12-12)."
+    },
+    {
+      "code": "ICE", "name": "ICE Futures", "citation_name": "ICE Futures",
+      "domains": [], "is_primary": true, "reader": "",
+      "urls": [], "access_method": "Không lấy tự động. Dữ liệu cuối ngày bán thuê bao; đăng công khai cần giấy phép.",
+      "frequency": "", "terms_status": "CAM",
+      "terms_note": "Cần mua giấy phép trước khi dùng (2026-12-12)."
+    },
+    {
+      "code": "REUTERS", "name": "Reuters", "citation_name": "Reuters",
+      "domains": [], "is_primary": false, "reader": "",
+      "urls": [], "access_method": "Không lấy tự động. Chỉ tóm tắt khi người gửi đường dẫn.",
+      "frequency": "", "terms_status": "CAM", "terms_note": "Giấy phép chỉ dùng cá nhân; chưa đọc được điều khoản Reuters."
+    },
+    {
+      "code": "BLOOMBERG", "name": "Bloomberg", "citation_name": "Bloomberg",
+      "domains": [], "is_primary": false, "reader": "",
+      "urls": [], "access_method": "Không lấy tự động.",
+      "frequency": "", "terms_status": "CAM",
+      "terms_note": "Điều khoản cấm chương trình tự động thu thập và cấm dựng cơ sở dữ liệu từ nội dung."
+    }
+  ]
+}

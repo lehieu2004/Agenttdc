@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Agent, Department, User, UserRole
 from app.db.session import Base, SessionLocal, engine
+from app.market.catalog import sync_catalog
 
 
 def init_and_seed() -> dict[str, str]:
@@ -16,10 +17,17 @@ def init_and_seed() -> dict[str, str]:
             db.add(dept)
             db.flush()
 
+        fin = db.scalar(select(Department).where(Department.code == "FIN_INTEL"))
+        if fin is None:
+            fin = Department(code="FIN_INTEL", name="Financial Intelligence")
+            db.add(fin)
+            db.flush()
+
         baseline_users = [
             ("admin", "Human Director", UserRole.HUMAN_DIRECTOR.value, None),
             ("sysadmin", "System Admin", UserRole.SYSTEM_ADMIN.value, None),
             ("media_agent", "Media Production Agent", UserRole.AGENT_SERVICE.value, dept.id),
+            ("market_data_agent", "Agent Dữ liệu thị trường", UserRole.MARKET_DATA_AGENT.value, fin.id),
         ]
         created_ids: dict[str, str] = {"department_media_id": dept.id}
         for username, display_name, role, dept_id in baseline_users:
@@ -40,19 +48,25 @@ def init_and_seed() -> dict[str, str]:
             ("media_producer", "Media Production Worker", "Render hình ảnh/video bằng Pillow & FFmpeg"),
             ("ai_controller_qc", "AI Controller (Media QC)", "Kiểm tra thông số kỹ thuật qua FFprobe"),
         ]
-        for code, name, desc in baseline_agents:
+        baseline_agents = [(code, name, desc, dept.id) for code, name, desc in baseline_agents]
+        baseline_agents.append(
+            ("market_data_agent", "Agent Dữ liệu thị trường (Agent A)",
+             "Thu thập, xác minh số liệu hàng hóa; bản tin thị trường tuần (ADR-0010)", fin.id)
+        )
+        for code, name, desc, dept_id in baseline_agents:
             if db.scalar(select(Agent).where(Agent.code == code)) is None:
                 db.add(
                     Agent(
                         code=code,
                         name=name,
-                        department_id=dept.id,
+                        department_id=dept_id,
                         role_description=desc,
                         can_approve=False,
                     )
                 )
 
         db.commit()
+        sync_catalog(db)
         return created_ids
     finally:
         db.close()

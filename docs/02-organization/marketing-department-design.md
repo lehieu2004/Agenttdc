@@ -193,6 +193,8 @@ Học dựng khó hơn học viết, vì phải đo được thì mới học đ
 
 Mỗi nguồn phải được kiểm tra khả năng truy cập và điều khoản sử dụng trước khi đưa vào danh sách chính thức, theo yêu cầu của Financial Intelligence Center.
 
+> Thiết kế chi tiết Agent A và kết quả kiểm tra điều khoản từng nguồn: [prd-market-data-agent.md](../03-product-requirements/prd-market-data-agent.md), [ADR-0010](../../decisions/0010-market-data-agent.md).
+
 ---
 
 ## 9. Khả năng tự động hóa trong 1–2 tháng
