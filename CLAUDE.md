@@ -25,3 +25,9 @@
 - **Không để API key / secrets trong mã nguồn.**
 - **Không tự ý xóa dữ liệu, reset môi trường hoặc ghi đè cấu hình.**
 - **Ghi nhận mọi quyết định kiến trúc quan trọng** vào `decisions/` và phân biệt rõ thiết kế dự kiến với chức năng đã triển khai.
+
+## 5. Bản đồ tri thức dự án (graphify)
+- Bản đồ nằm ở `graphify-out/` (không đưa vào lịch sử git): `graph.json`, `GRAPH_REPORT.md`, `graph.html`.
+- **Trước khi trả lời câu hỏi về kiến trúc, liên kết giữa tài liệu và mã, hoặc "X nằm ở đâu / ai gọi Y":** xem `graphify-out/GRAPH_REPORT.md` hoặc chạy `graphify query "<câu hỏi>"`, `graphify def|callers|callees <tên>` trước khi tìm thủ công trong tệp.
+- Bản đồ là ảnh chụp tại lần dựng gần nhất; khi trích dẫn, đọc lại đúng dòng trong tệp gốc để xác nhận.
+- **Cập nhật:** phần mã tự dựng lại sau mỗi lần commit (git hook). Sau khi thêm hoặc sửa tài liệu (`docs/`, `decisions/`, `*.md`), chạy `/graphify . --update`.

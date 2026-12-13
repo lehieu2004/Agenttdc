@@ -30,3 +30,6 @@ Thumbs.db
 
 # Mô hình nhận dạng giọng nói tải về (ADR-0012)
 .models/
+
+# Bản đồ tri thức graphify (dựng lại tại máy, không đưa vào git)
+graphify-out/
