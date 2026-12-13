@@ -60,9 +60,27 @@ if (Test-Port 8000) {
 if (Test-Port 3000) {
     Write-Log 'Cong 3000 da chay, bo qua'
 } else {
-    Write-Log 'Bat Frontend cong 3000'
+    # Ban chay that (build + start), khong dung ban phat trien (dev): trang nay mo ra mang qua Cloudflare Tunnel.
+    Write-Log 'Dung va bat Frontend cong 3000 (ban chay that)'
     Start-Process -WindowStyle Hidden -WorkingDirectory $frontend -FilePath 'cmd.exe' `
-        -ArgumentList '/c', 'npm run dev >> logs\frontend.log 2>&1'
+        -ArgumentList '/c', '(npm run build && npm run start -- -H 127.0.0.1) >> logs\frontend.log 2>&1'
+}
+
+# 4. Cloudflare Tunnel: mo Bang dieu khien ra mang bang ten mien rieng (ADR-0015).
+#    Chi chay khi da tao duong ham 'tdc-quantri' va co tep %USERPROFILE%\.cloudflared\config.yml.
+$cfConfig = Join-Path $env:USERPROFILE '.cloudflared\config.yml'
+$cf = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
+if (-not $cf) { $cf = 'C:\Program Files (x86)\cloudflared\cloudflared.exe' }
+if ((Test-Path $cfConfig) -and (Test-Path $cf)) {
+    if (Get-Process cloudflared -ErrorAction SilentlyContinue) {
+        Write-Log 'Duong ham dang chay, bo qua'
+    } else {
+        Write-Log 'Bat duong ham Cloudflare tdc-quantri'
+        Start-Process -WindowStyle Hidden -FilePath $cf `
+            -ArgumentList 'tunnel', '--config', "`"$cfConfig`"", '--logfile', "`"$logDir\tunnel.log`"", 'run', 'tdc-quantri'
+    }
+} else {
+    Write-Log 'Chua cau hinh duong ham Cloudflare, bo qua'
 }
 
 Write-Log 'Xong'

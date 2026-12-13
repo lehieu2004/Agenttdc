@@ -74,6 +74,7 @@
    ```
 5. **Tự chạy khi mở máy (đã cài):** `infrastructure\start-all.ps1` bật Docker, cơ sở dữ liệu, Backend `8000`, Frontend `3000` (chạy ẩn, cổng nào đang chạy thì bỏ qua). Một lối tắt trong thư mục Startup của Windows gọi tệp này mỗi lần đăng nhập. Nhật ký: `logs\start-all.log`, `backend\logs\backend.log`, `frontend\logs\frontend.log`.
    - Cài lại / gỡ bỏ: `powershell -ExecutionPolicy Bypass -File infrastructure\install-autostart.ps1 [-Remove]`
+6. **Truy cập từ ngoài mạng (ADR-0015):** `https://admin.tdcagen.id.vn` (Văn phòng ảo: `/van-phong`). `start-all.ps1` chạy Frontend bản chạy thật chỉ trên `127.0.0.1:3000` và bật đường hầm Cloudflare `tdc-quantri` (`cloudflared`, cấu hình ở `%USERPROFILE%\.cloudflared\config.yml`, nhật ký `logs\tunnel.log`). Trình duyệt gọi `/api/...` cùng địa chỉ; Next.js chuyển sang Backend `127.0.0.1:8000`. Sửa mã Frontend xong phải dựng lại (`npm run build`) và khởi động lại cổng 3000 mới thấy thay đổi.
 
 ---
 

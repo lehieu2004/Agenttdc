@@ -1,4 +1,6 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Mặc định gọi cùng địa chỉ với trang (/api/...); next.config.mjs chuyển tiếp sang máy chủ Python.
+// Chỉ đặt NEXT_PUBLIC_API_URL khi máy chủ nằm ở một địa chỉ khác.
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 export interface CurrentUser {
   id: string;
