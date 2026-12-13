@@ -177,7 +177,7 @@ def _speech(item_: dict, heard_words: list[align.HeardWord] | None) -> list[dict
                   f"Lời nói khớp {ratio:.0%} kịch bản (dưới 90%). Câu lệch: {', '.join(map(str, weak + missing))}.",
                   bang_chung={"ty_le": round(ratio, 3), "cau_lech": weak, "cau_thieu": missing})
     else:
-        s4 = item("S4", "Lời nói khớp kịch bản", CHUA_DAT, f"Lời nói chỉ khớp {ratio:.0%} kịch bản (cần ít nhất 75%).",
+        s4 = item("S4", "Lời nói khớp kịch bản", CHUA_DAT, f"Lời nói chỉ khớp {ratio:.0%} kịch bản (cần ít nhất {std.MATCH_MIN:.0%}).",
                   CHAN, {"ty_le": round(ratio, 3)})
     s4["bang_chung"].setdefault("ty_le", round(ratio, 3))
     covered = set()
