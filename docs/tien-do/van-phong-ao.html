@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Văn phòng ảo 3D TDC AI Enterprise</title>
+<meta name="claude:search" content="Văn phòng ảo 3D mô phỏng cơ cấu tổ chức TDC AI Enterprise: Human Director, ban điều hành AI, Khối Marketing với 5 Agent và các phòng ban khác. Agent đang chạy ngồi tại bàn màu xanh, Agent đang xây hiện phần trăm hoàn thành, vị trí dự kiến là bóng mờ. Người xem xoay, phóng to sơ đồ văn phòng và bấm vào từng nhân sự để xem vai trò, tiến độ và giới hạn quyền. Giống một sơ đồ tổ chức dạng mô hình 3D isometric tự cập nhật theo tiến độ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5450,#b7a9a2);--line:light-dark(#e9c4ba,#3a2c26);--panel:light-dark(#fff4f0,#251c18);--teal:light-dark(#0d7680,#3fb2bb);--amber:light-dark(#9a6a12,#e0ad4f);--claret:light-dark(#990f3d,#e0507f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 14px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--mute);max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.stats b{font-size:30px;font-weight:800;line-height:1;display:block}
+.stats span{font-size:14px;color:var(--mute)}
+.stats .t b{color:var(--teal)}.stats .a b{color:var(--amber)}.stats .c b{color:var(--claret)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(72vh,680px);min-height:420px;border-radius:14px;overflow:hidden;background:var(--panel);touch-action:none;user-select:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab,.dlab{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(-50%,-100%);will-change:transform}
+.lab{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:#fff;color:#1a1817;box-shadow:0 1px 4px #0003;opacity:.95}
+.lab.live{background:#0d7680;color:#fff}
+.lab.build{background:#9a6a12;color:#fff}
+.lab.human{background:#990f3d;color:#fff}
+.lab.planned{background:#ffffffd0;color:#5e5450;display:none}
+.lab.planned.on,.lab.sel{display:block}
+.lab.sel{outline:2px solid #1a1817;outline-offset:1px}
+.dlab{font-size:14px;font-weight:800;color:var(--ink);text-shadow:0 0 6px var(--panel),0 0 2px var(--panel);transform:translate(-50%,-50%)}
+.ctrl{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mute);max-width:55%}
+aside{background:var(--panel);border-radius:14px;padding:18px 20px;align-self:start}
+aside h2{font-size:24px;line-height:1.1;margin:4px 0 6px;font-weight:800}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;background:#7a6f6a}
+.chip.live{background:#0d7680}.chip.build{background:#9a6a12}.chip.human{background:#990f3d}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--amber)}
+aside dl{margin:14px 0 0}aside dt{font-size:13px;color:var(--mute);margin-top:10px}aside dd{margin:2px 0 0}
+.flow{list-style:none;padding:0;margin:14px 0 0;counter-reset:f}
+.flow li{position:relative;padding:0 0 14px 34px}
+.flow li::before{counter-increment:f;content:counter(f);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.flow li:last-child::before{background:var(--claret)}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--line)}
+code{font-size:14px;overflow-wrap:anywhere}
+section{padding:34px 0 10px}
+section h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 4px;font-weight:800}
+.rows{margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .nm b{display:block;font-weight:600}.row .nm span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .l{background:var(--teal)}.bar .b{background:var(--amber)}.bar .p{background:repeating-linear-gradient(45deg,var(--mute) 0 3px,transparent 3px 7px);opacity:.6}
+.row .n{font-size:14px;color:var(--mute);grid-column:2}
+.row button{grid-column:3;grid-row:1/span 2}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .nm{grid-column:1/-1}.row .bar,.row .n{grid-column:1}.row button{grid-column:2;grid-row:2/span 2}}
+footer{padding:20px 0 34px;font-size:13px;color:var(--mute)}
+#err{position:absolute;left:16px;right:16px;top:16px;padding:12px 14px;border-radius:10px;background:#990f3d;color:#fff;font-size:15px;z-index:2}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Văn phòng ảo TDC AI Enterprise</h1>
+<p class="sub">Nhân sự theo tài liệu tổ chức và tiến độ xây dựng thật. Agent màu xanh đang chạy, màu vàng đang xây (kèm phần trăm), bóng mờ là vị trí dự kiến. Mỗi khi một chat hoàn thành việc, văn phòng tự cập nhật.</p>
+<div class="stats" id="stats"></div>
+</header>
+<div class="main">
+<div class="stage" id="stage">
+<div id="load">Đang dựng văn phòng…</div>
+<div id="labs"></div>
+<p class="hint">Kéo để xoay · cuộn hoặc chụm hai ngón để phóng to · bấm vào một người để xem vai trò</p>
+<div class="ctrl"><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button><button id="home">Toàn cảnh</button></div>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+<section>
+<h2>Nhân sự theo phòng ban</h2>
+<p class="sub">Xanh: đang chạy · vàng: đang xây · gạch chéo: dự kiến.</p>
+<div class="rows" id="rows"></div>
+</section>
+<footer id="foot">Nguồn: <code>docs/tien-do/van-phong.json</code>, <code>viec.json</code>, <code>hang-muc.json</code>.</footer>
+</div>
+<script id="seed" type="application/json">SEED_JSON</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KIND={chay:'live',xay:'build',du_kien:'planned',nguoi:'human',trong:'empty'};
+const KTXT={live:['Đang chạy','live'],build:['Đang xây','build'],planned:['Dự kiến',''],human:['Con người','human'],empty:['Chưa có Agent','']};
+const SLOTS=[[0,3],[14,3],[-14,3],[0,11],[14,11],[-14,11],[0,19],[14,19],[-14,19]];
+const EXEC_SEATS=[[-14,-11],[-8,-11],[9,-11],[14,-11],[-20,-11],[20,-11]];
+
+let DEPTS,EXEC,AGENTS,byId,FLOW,STAMP;
+function prepare(data){
+ STAMP=data.cap_nhat||'';
+ const ph=(data.phong||[]).map(p=>({id:p.id,name:p.ten,vi:p.mo_ta||'',color:p.mau||'#7a6f6a'}));
+ EXEC=ph.find(p=>p.id==='exec')||{id:'exec',name:'Ban điều hành',vi:'',color:'#990f3d'};
+ DEPTS=ph.filter(p=>p.id!=='exec').slice(0,SLOTS.length).map((d,i)=>({...d,pos:SLOTS[i]}));
+ AGENTS=(data.nhan_su||[]).map(p=>({id:p.id,name:p.ten,short:p.ngan||p.ten,dept:p.phong,kind:KIND[p.trang_thai]||'planned',
+  duty:p.trach_nhiem,limit:p.gioi_han,code:p.ma,pct:p.phan_tram,done:p.viec_xong,total:p.viec_tong,status:p.tinh_trang,next:p.tiep_theo}));
+ for(const d of DEPTS)if(!AGENTS.some(a=>a.dept===d.id))AGENTS.push({id:'empty_'+d.id,name:'Chỗ ngồi trống',short:'Chưa có Agent',kind:'empty',dept:d.id,duty:'Phòng này chưa có Agent cụ thể. Phòng sẽ được mở rộng theo từng giai đoạn nghiệm thu.',limit:'—'});
+ let e=0;for(const a of AGENTS.filter(a=>a.dept==='exec')){if(a.kind==='human'){a.x=0;a.z=-13.6;a.rot=Math.PI}else{const s=EXEC_SEATS[e++%EXEC_SEATS.length];a.x=s[0];a.z=s[1]}}
+ byId=Object.fromEntries(AGENTS.map(a=>[a.id,a]));
+ FLOW=(data.luong_duyet||[]).filter(id=>byId[id]);
+}
+const deptOf=id=>id==='exec'?EXEC:DEPTS.find(d=>d.id===id)||EXEC;
+const label=a=>a.kind==='build'&&a.pct!=null?`${a.short} ${a.pct}%`:a.short;
+
+/* ---------- text parts ---------- */
+const panel=$('#panel');
+function overview(){
+ const steps=FLOW.map(id=>byId[id]);
+ panel.innerHTML=`<span class="chip live">Luồng làm việc</span><h2>Từ số liệu tới phát hành</h2>
+ <p style="margin:0;color:var(--mute)">Gói hồ sơ trong văn phòng đi đúng con đường này. Không Agent nào tự phát hành.</p>
+ <ol class="flow">${steps.map(a=>`<li><b>${esc(a.short)}</b> · ${esc(KTXT[a.kind][0].toLowerCase())}${a.kind==='build'&&a.pct!=null?' '+a.pct+'%':''}</li>`).join('')}</ol>
+ <p style="margin:4px 0 0;font-size:14px;color:var(--mute)">Telegram, Email, Zalo chỉ báo tin và dẫn về Dashboard.</p>`;
+}
+function showAgent(a){
+ const d=deptOf(a.dept),[k,c]=KTXT[a.kind];
+ const prog=a.total?`<dt>Tiến độ</dt><dd>${a.done}/${a.total} việc · ${a.pct}%<div class="meter"><i style="width:${a.pct}%"></i></div></dd>`:'';
+ panel.innerHTML=`<span class="chip ${c}">${esc(k)}</span><h2>${esc(a.name)}</h2>
+ <div style="color:var(--mute);font-size:14px">${esc(d.name)}${a.code?' · <code>'+esc(a.code)+'</code>':''}</div>
+ <dl>${prog}${a.status?`<dt>Tình trạng</dt><dd>${esc(a.status)}</dd>`:''}${a.next?`<dt>Việc tiếp theo</dt><dd>${esc(a.next)}</dd>`:''}
+ <dt>Trách nhiệm</dt><dd>${esc(a.duty)}</dd><dt>Giới hạn quyền</dt><dd>${esc(a.limit)}</dd></dl>
+ <p style="margin:16px 0 0"><button id="back">Xem luồng làm việc</button></p>`;
+ $('#back').onclick=()=>{if(window.selectAgent)selectAgent(null);overview()};
+}
+function texts(){
+ const real=AGENTS.filter(a=>a.kind!=='empty'&&a.kind!=='human');
+ const n=k=>real.filter(a=>a.kind===k).length;
+ const emptyDepts=DEPTS.filter(d=>!AGENTS.some(a=>a.dept===d.id&&a.kind!=='empty')).length;
+ $('#stats').innerHTML=`<div class="t"><b>${n('live')}</b><span>Agent đang chạy</span></div>
+ <div class="a"><b>${n('build')}</b><span>Agent đang xây</span></div>
+ <div><b>${n('planned')}</b><span>Agent dự kiến</span></div>
+ <div class="c"><b>1</b><span>Human Director phê duyệt cuối</span></div>
+ <div><b>${emptyDepts}/${DEPTS.length}</b><span>phòng ban chưa có Agent</span></div>`;
+ const max=Math.max(5,...[EXEC,...DEPTS].map(d=>AGENTS.filter(a=>a.dept===d.id&&a.kind!=='empty').length));
+ $('#rows').innerHTML=[EXEC,...DEPTS].map(d=>{
+  const list=AGENTS.filter(a=>a.dept===d.id&&a.kind!=='empty');
+  const l=list.filter(a=>a.kind==='live'||a.kind==='human').length,b=list.filter(a=>a.kind==='build').length,p=list.length-l-b;
+  const txt=list.length?[l&&`${l} đang làm việc`,b&&`${b} đang xây`,p&&`${p} dự kiến`].filter(Boolean).join(' · '):'Chưa có Agent';
+  return `<div class="row"><div class="nm"><b>${esc(d.name)}</b><span>${esc(d.vi)}</span></div>
+  <div class="bar" aria-hidden="true"><i class="l" style="width:${l/max*100}%"></i><i class="b" style="width:${b/max*100}%"></i><i class="p" style="width:${p/max*100}%"></i></div>
+  <div class="n">${esc(txt)}</div><button data-d="${esc(d.id)}">Xem</button></div>`}).join('');
+ $('#foot').innerHTML=`Cập nhật lần cuối: <b>${esc(STAMP||'—')}</b> (giờ Việt Nam). Nguồn: <code>docs/tien-do/van-phong.json</code>, <code>viec.json</code>, <code>hang-muc.json</code>; tính bằng <code>docs/tien-do/tinh_van_phong.py</code>.`;
+}
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||!window.focusDept)return;focusDept(b.dataset.d);$('#stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});
+
+/* ---------- 3D ---------- */
+const stage=$('#stage'),labs=$('#labs');
+const showErr=m=>{let b=$('#err');if(!b){b=document.createElement('div');b.id='err';stage.appendChild(b)}b.textContent=m};
+let stop=null;
+function build3d(){
+ if(stop)stop();
+ labs.innerHTML='';
+ if(!window.THREE){const l=$('#load');if(l)l.textContent='Không tải được thư viện 3D. Hãy tải lại trang.';return}
+ const off=[];const on=(t,ev,fn,o)=>{t.addEventListener(ev,fn,o);off.push(()=>t.removeEventListener(ev,fn,o))};
+ let raf=0,renderer;
+ try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'default',failIfMajorPerformanceCaveat:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ on(renderer.domElement,'webglcontextlost',e=>{e.preventDefault();showErr('Card đồ họa vừa ngắt kết nối 3D. Hãy tải lại trang.')});
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputEncoding=THREE.sRGBEncoding;
+ stage.prepend(renderer.domElement);const ld=$('#load');if(ld)ld.remove();
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(40,1,.5,300);
+ const hemi=new THREE.HemisphereLight(0xfff4ee,0x8a6e66,.75);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-14,30,18);sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0008;scene.add(sun);
+
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.04},o));
+ const G={};const geo=(k,f)=>G[k]||(G[k]=f());
+ function mesh(g,m,x,y,z,p){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+ const boxG=(w,h,d)=>geo('b'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d));
+ const mats={floor:M('#f4d9d0'),wall:M('#f7ebe6'),wood:M('#c9a585',{roughness:.6}),leg:M('#3b3330',{metalness:.4,roughness:.4}),
+  mon:M('#22201f',{roughness:.3}),chair:M('#4a4140'),skin:M('#e2b593'),glass:M('#bfe3e6',{transparent:true,opacity:.22,roughness:.05,depthWrite:false}),
+  frame:M('#3b3330',{metalness:.5,roughness:.35}),pot:M('#d9cbc3'),leaf:M('#4f7d4a'),win:new THREE.MeshBasicMaterial({color:'#dff2f5'}),
+  ghost:M('#8b9aa3',{transparent:true,opacity:.3,depthWrite:false}),halo:new THREE.MeshBasicMaterial({color:'#5fe0e8'}),
+  scaffold:M('#e0ad4f',{metalness:.3,roughness:.5})};
+
+ const W=50,D=46,Z0=-17;
+ const floor=mesh(new THREE.PlaneGeometry(W,D),mats.floor,0,0,Z0+D/2,scene);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+ const grid=new THREE.GridHelper(W,25,0xd8b4a9,0xe5c4ba);grid.position.set(0,.005,Z0+D/2);grid.scale.z=D/W;scene.add(grid);
+ mesh(boxG(W,4.2,.4),mats.wall,0,2.1,Z0-.2,scene);
+ mesh(boxG(.4,4.2,D),mats.wall,-W/2-.2,2.1,Z0+D/2,scene);
+ for(let i=0;i<7;i++){const x=-21+i*7;if(Math.abs(x)<5)continue;mesh(boxG(4.4,2,.05),mats.win,x,2.4,Z0+.03,scene).castShadow=false}
+ for(let i=0;i<5;i++){const w=mesh(boxG(.05,2,4.4),mats.win,-W/2+.03,2.4,Z0+5+i*8,scene);w.castShadow=false}
+
+ const offc=new THREE.Group();offc.position.set(0,0,-13.5);scene.add(offc);
+ mesh(boxG(10,.04,6.2),M('#990f3d',{roughness:.9}),0,.02,0,offc).castShadow=false;
+ [[-5,0,.08,6.2],[5,0,.08,6.2],[-3.4,3.1,3.2,.08],[3.4,3.1,3.2,.08]].forEach(([x,z,w,d])=>{mesh(boxG(w,2.6,d),mats.glass,x,1.3,z,offc).castShadow=false;mesh(boxG(w,.08,d),mats.frame,x,2.6,z,offc)});
+ mesh(boxG(4,2.2,.5),mats.wood,0,1.1,-2.8,offc);
+ for(let i=0;i<10;i++)mesh(boxG(.28,.55,.35),M(['#990f3d','#0d7680','#b5852b','#3b3330'][i%4]),-1.7+i*.38,1.7-(i%2)*.85+.05,-2.7,offc);
+
+ function dashTex(){const c=document.createElement('canvas');c.width=1024;c.height=440;const g=c.getContext('2d');
+  g.fillStyle='#151b1f';g.fillRect(0,0,1024,440);g.fillStyle='#5fe0e8';g.font='800 46px "Libre Franklin",sans-serif';g.fillText('Dashboard',48,82);
+  g.fillStyle='#9fb4bb';g.font='28px "Libre Franklin",sans-serif';g.fillText('Trung tâm quản trị và phê duyệt duy nhất',48,128);
+  const st=[['Agent làm','#0d7680'],['Agent D kiểm','#0d7680'],['Human Director','#990f3d']];
+  st.forEach(([t,col],i)=>{const x=48+i*330;g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,200,280,120,18):g.rect(x,200,280,120);g.fill();
+   g.fillStyle='#fff';g.font='700 34px "Libre Franklin",sans-serif';g.fillText(t,x+24,272);
+   if(i<2){g.fillStyle='#5fe0e8';g.beginPath();g.moveTo(x+292,250);g.lineTo(x+318,260);g.lineTo(x+292,270);g.fill()}});
+  g.fillStyle='#9fb4bb';g.font='26px "Libre Franklin",sans-serif';g.fillText('Duyệt · Cần sửa · Từ chối',48,386);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+ const dash=new THREE.Group();dash.position.set(0,0,-6);scene.add(dash);
+ mesh(boxG(.15,2,.15),mats.frame,-2.2,1,0,dash);mesh(boxG(.15,2,.15),mats.frame,2.2,1,0,dash);
+ mesh(boxG(7.4,3.3,.18),mats.mon,0,3,0,dash);
+ let dashScreen;
+ const mkDash=()=>{if(dashScreen)dash.remove(dashScreen);dashScreen=new THREE.Mesh(new THREE.PlaneGeometry(7.1,3.05),new THREE.MeshBasicMaterial({map:dashTex()}));dashScreen.position.set(0,3,.1);dash.add(dashScreen)};
+ mkDash();document.fonts&&document.fonts.ready.then(mkDash);
+
+ function plant(x,z,s=1){const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(s);scene.add(p);
+  mesh(geo('pot',()=>new THREE.CylinderGeometry(.35,.28,.6,14)),mats.pot,0,.3,0,p);
+  mesh(geo('lf',()=>new THREE.IcosahedronGeometry(.6,0)),mats.leaf,0,1.05,0,p);mesh(geo('lf2',()=>new THREE.IcosahedronGeometry(.45,0)),mats.leaf,.25,1.5,.1,p)}
+ [[-23,-15.5,1.3],[23,-15.5,1.3],[-6.4,-10,1],[6.4,-10,1],[-23,26,1.2],[23,26,1.2],[-7,15,.9],[7,15,.9],[-7,7,.9],[7,7,.9]].forEach(a=>plant(...a));
+
+ const pick=[],labels=[],bobbers=[],arcs=[];
+ function desk(a,x,z,rot,colr){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot||0;scene.add(g);
+  const big=a.kind==='human';const w=big?2.4:1.7;
+  mesh(boxG(w,.08,.95),mats.wood,0,.76,0,g);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>mesh(boxG(.06,.74,.06),mats.leg,i*(w/2-.1),.37,j*.38,g));
+  mesh(boxG(.08,.3,.08),mats.leg,0,.95,-.28,g);
+  mesh(boxG(.95,.58,.05),mats.mon,0,1.32,-.3,g);
+  const lit=a.kind==='live'||a.kind==='human'||a.kind==='build';
+  const scr=new THREE.Mesh(geo('scr',()=>new THREE.PlaneGeometry(.86,.5)),new THREE.MeshBasicMaterial({color:lit?(a.kind==='build'?'#e0ad4f':colr):'#3a3634'}));
+  scr.position.set(0,1.32,-.27);g.add(scr);
+  mesh(boxG(.6,.08,.6),mats.chair,0,.48,.8,g);mesh(boxG(.6,.4,.08),mats.chair,0,.72,1.08,g);
+  mesh(geo('cl',()=>new THREE.CylinderGeometry(.04,.04,.44,6)),mats.leg,0,.24,.8,g);
+  const solid=a.kind==='live'||a.kind==='human';
+  const ring=new THREE.Mesh(geo('ring',()=>new THREE.RingGeometry(.62,.76,32)),new THREE.MeshBasicMaterial({color:solid?colr:'#9a8f8a',transparent:true,opacity:solid?.9:.45}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(0,.02,.8);g.add(ring);
+  if(a.kind==='build'&&a.pct>0){const pr=new THREE.Mesh(new THREE.RingGeometry(.62,.76,32,1,Math.PI/2,-Math.PI*2*Math.min(a.pct,100)/100),new THREE.MeshBasicMaterial({color:'#e0ad4f'}));
+   pr.rotation.x=-Math.PI/2;pr.position.set(0,.025,.8);g.add(pr);arcs.push(pr)}
+  const person=new THREE.Group();person.position.set(0,0,.8);g.add(person);
+  if(a.kind!=='empty'){
+   const bm=a.kind==='planned'?mats.ghost:a.kind==='human'?M('#990f3d'):a.kind==='build'?M(colr,{transparent:true,opacity:.7}):M(colr);
+   const hm=a.kind==='planned'?mats.ghost:a.kind==='human'?mats.skin:M('#eef3f4',{roughness:.25,metalness:.2,transparent:a.kind==='build',opacity:a.kind==='build'?.75:1});
+   const body=mesh(geo('body',()=>new THREE.CylinderGeometry(.24,.32,.7,16)),bm,0,.86,0,person);
+   const head=mesh(geo('head',()=>new THREE.SphereGeometry(.22,20,14)),hm,0,1.42,0,person);
+   [body,head].forEach(m=>{m.userData.id=a.id;pick.push(m)});
+   if(a.kind==='live'){const h=new THREE.Mesh(geo('halo',()=>new THREE.TorusGeometry(.2,.025,8,24)),mats.halo);h.rotation.x=Math.PI/2;h.position.y=1.74;person.add(h)}
+   if(a.kind==='build'){[[-.55,-.2],[.55,-.2],[-.55,.2],[.55,.2]].forEach(([sx,sz])=>mesh(boxG(.05,1.9,.05),mats.scaffold,sx,.95,sz,person));mesh(boxG(1.15,.05,.45),mats.scaffold,0,1.9,0,person)}
+   if(a.kind==='human'){mesh(geo('hair',()=>new THREE.SphereGeometry(.23,16,8,0,Math.PI*2,0,Math.PI/2)),M('#2a211e'),0,1.45,.02,person)}
+   if(a.kind==='live'||a.kind==='human')bobbers.push({o:person,ph:Math.random()*6});
+  }else{const hit=new THREE.Mesh(boxG(1.8,1.6,2.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,.8,.3);hit.userData.id=a.id;g.add(hit);pick.push(hit)}
+  g.updateMatrixWorld(true);a.anchor=new THREE.Vector3(0,a.kind==='empty'?1.6:a.kind==='build'?2.2:2.05,.8);g.localToWorld(a.anchor);
+  a.seat=new THREE.Vector3(0,1.3,.8);g.localToWorld(a.seat);
+  const el=document.createElement('div');el.className='lab '+(a.kind==='empty'?'planned':a.kind);el.textContent=label(a);labs.appendChild(el);
+  labels.push({el,p:a.anchor,a});a.el=el;
+ }
+ const PER=4;
+ for(const d of DEPTS){
+  const list=AGENTS.filter(a=>a.dept===d.id),n=list.length,cols=Math.min(n,PER),rows=Math.ceil(n/PER);
+  mesh(boxG(Math.max(cols,2)*3+1.6,.03,rows*2.9+1.4),M(d.color,{roughness:.95,transparent:true,opacity:.28}),d.pos[0],.015,d.pos[1]+.2,scene).castShadow=false;
+  list.forEach((a,i)=>{const c=i%PER,r=Math.floor(i/PER),cn=Math.min(n-r*PER,PER);desk(a,d.pos[0]+(c-(cn-1)/2)*3,d.pos[1]+(r-(rows-1)/2)*2.9-.3,0,d.color)});
+  const el=document.createElement('div');el.className='dlab';el.textContent=d.name;labs.appendChild(el);
+  labels.push({el,p:new THREE.Vector3(d.pos[0],.1,d.pos[1]-rows*1.45-1.8),dept:1});
+ }
+ for(const a of AGENTS.filter(a=>a.dept==='exec'))desk(a,a.x,a.z,a.rot,a.kind==='human'?'#e0507f':'#0d7680');
+ {const el=document.createElement('div');el.className='dlab';el.textContent=EXEC.name;labs.appendChild(el);labels.push({el,p:new THREE.Vector3(-11,.1,-8.6),dept:1})}
+
+ /* packets along the workflow */
+ const path=FLOW.map(id=>byId[id].seat.clone());
+ const pk=[];let trail=null;
+ function arc(a,b,f){const v=a.clone().lerp(b,f);v.y+=Math.sin(Math.PI*f)*(1.2+a.distanceTo(b)*.12)+.6;return v}
+ function packetAt(t){const seg=path.length-1,s=Math.min(Math.floor(t*seg),seg-1);return arc(path[s],path[s+1],t*seg-s)}
+ if(path.length>1){
+  const pkG=new THREE.BoxGeometry(.34,.24,.42);
+  for(let i=0;i<3;i++){const m=new THREE.Mesh(pkG,new THREE.MeshBasicMaterial({color:'#5fe0e8'}));m.castShadow=true;scene.add(m);pk.push({m,off:i/3})}
+  trail=new THREE.Line(new THREE.BufferGeometry().setFromPoints(path.flatMap((p,i)=>i?Array.from({length:21},(_,k)=>arc(path[i-1],p,k/20)):[])),new THREE.LineDashedMaterial({color:'#0d7680',dashSize:.3,gapSize:.25,transparent:true,opacity:.7}));
+  trail.computeLineDistances();scene.add(trail);
+ }
+
+ function theme(){const t=document.documentElement.dataset.theme;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  scene.background=new THREE.Color(dark?'#251c18':'#fff4f0');scene.fog=new THREE.Fog(dark?'#251c18':'#fff4f0',70,140);
+  mats.floor.color.set(dark?'#3a2e29':'#f4d9d0');mats.wall.color.set(dark?'#4a3c36':'#f7ebe6');mats.win.color.set(dark?'#25424d':'#dff2f5');
+  hemi.intensity=dark?.5:.75;sun.intensity=dark?.6:.85;grid.material.opacity=dark?.25:1;grid.material.transparent=true}
+ theme();const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});off.push(()=>mo.disconnect());
+ on(matchMedia('(prefers-color-scheme: dark)'),'change',theme);
+
+ const HOME={t:new THREE.Vector3(0,0,3),r:50,th:.18,ph:.8};
+ const cam={t:HOME.t.clone(),r:HOME.r,th:HOME.th,ph:HOME.ph},goal={t:HOME.t.clone(),r:HOME.r,th:HOME.th,ph:HOME.ph};
+ function place(){const s=Math.sin(cam.ph);camera.position.set(cam.t.x+cam.r*s*Math.sin(cam.th),cam.t.y+cam.r*Math.cos(cam.ph),cam.t.z+cam.r*s*Math.cos(cam.th));camera.lookAt(cam.t)}
+ const clampR=r=>Math.max(8,Math.min(90,r));
+ const ptrs=new Map();let moved=0,pinch=0;
+ const cv=renderer.domElement;
+ on(cv,'pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+ on(cv,'pointermove',e=>{
+  const p=ptrs.get(e.pointerId);
+  if(!p){hover(e);return}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){goal.th-=dx*.006;goal.ph=Math.max(.25,Math.min(1.35,goal.ph-dy*.005));cam.th=goal.th;cam.ph=goal.ph}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){goal.r=clampR(goal.r*pinch/d);cam.r=goal.r}pinch=d}});
+ on(cv,'pointerup',e=>{if(ptrs.has(e.pointerId)&&ptrs.size===1&&moved<7)click(e);ptrs.delete(e.pointerId);pinch=0});
+ on(cv,'pointercancel',e=>{ptrs.delete(e.pointerId);pinch=0});
+ on(cv,'wheel',e=>{e.preventDefault();goal.r=clampR(goal.r*(1+Math.sign(e.deltaY)*Math.min(Math.abs(e.deltaY),100)*.0012))},{passive:false});
+ $('#zin').onclick=()=>goal.r=clampR(goal.r*.75);$('#zout').onclick=()=>goal.r=clampR(goal.r*1.33);
+ $('#home').onclick=()=>{Object.assign(goal,{r:HOME.r,th:HOME.th,ph:HOME.ph});goal.t.copy(HOME.t);select(null);overview()};
+
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+ function hit(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(pick,false)[0];return h&&byId[h.object.userData.id]}
+ let hov=null,sel=null;
+ function hover(e){const a=hit(e);if(hov&&hov!==a)hov.el.classList.remove('on');hov=a;if(a)a.el.classList.add('on');cv.style.cursor=a?'pointer':''}
+ function click(e){const a=hit(e);if(a){select(a);showAgent(a);goal.t.set(a.seat.x,0,a.seat.z);goal.r=Math.min(goal.r,20)}}
+ function select(a){if(sel&&sel.el)sel.el.classList.remove('sel');sel=a;if(a&&a.el)a.el.classList.add('sel')}
+ window.selectAgent=select;
+ window.focusDept=id=>{if(id==='exec'){goal.t.set(-2,0,-11);goal.r=26;const d=AGENTS.find(a=>a.kind==='human')||AGENTS[0];showAgent(d);select(d);return}
+  const d=DEPTS.find(x=>x.id===id);if(!d)return;goal.t.set(d.pos[0],0,d.pos[1]);goal.r=18;const first=AGENTS.find(a=>a.dept===id);select(first);showAgent(first)};
+
+ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  HOME.r=w<600?74:w<900?58:50;}
+ const ro=new ResizeObserver(size);ro.observe(stage);off.push(()=>ro.disconnect());size();
+ goal.r=cam.r=HOME.r;
+ const v=new THREE.Vector3();let last=performance.now(),T=0,fails=0;
+ function frame(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;if(!reduce)T+=dt;
+  const k=reduce?1:1-Math.pow(.002,dt);
+  cam.t.lerp(goal.t,k);cam.r+=(goal.r-cam.r)*k;cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;place();
+  for(const b of bobbers)b.o.position.y=Math.sin(T*2.2+b.ph)*.03;
+  for(const r of arcs)r.material.opacity=.75+Math.sin(T*3)*.25,r.material.transparent=true;
+  pk.forEach(p=>{const t=reduce?p.off*.98+.01:(T*.07+p.off)%1;p.m.position.copy(packetAt(t));p.m.rotation.y=T*1.5;p.m.material.color.set(t>(path.length-2)/(path.length-1)?'#ff7aa2':'#5fe0e8')});
+  if(trail)trail.material.dashOffset=-T*.6;
+  if(!camera.aspect||!isFinite(camera.aspect))size();
+  try{renderer.render(scene,camera)}catch(err){
+   fails++;
+   if(fails===1){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+   else if(fails===2)showErr('Máy này không vẽ được cảnh 3D: '+(err&&err.message||err));
+  }
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of labels){v.copy(l.p).project(camera);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;
+   if(!vis){l.el.style.visibility='hidden';continue}l.el.style.visibility='';
+   l.el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,${l.dept?'-50%':'-100%'})`}
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ stop=()=>{cancelAnimationFrame(raf);off.forEach(f=>f());renderer.dispose();renderer.domElement.remove();labs.innerHTML='';stop=null};
+ }catch(err){showErr('Không dựng được văn phòng 3D trên máy này: '+(err&&err.message||err)+'. Hãy bật "tăng tốc phần cứng" của trình duyệt rồi tải lại.');if(renderer)renderer.domElement.remove()}
+}
+
+/* ---------- data ---------- */
+let current='';
+function render(data){
+ const key=JSON.stringify(data);if(key===current)return;current=key;
+ prepare(data);texts();overview();build3d();
+}
+let seed={};try{seed=JSON.parse($('#seed').textContent)}catch(e){}
+render(seed);
+(async()=>{
+ try{
+  if(!window.claude||!claude.use)return;
+  const db=await claude.use('db');if(!db)return;
+  db.doc('van-phong/hien-tai').onSnapshot(s=>{if(s.exists){const d=s.data();if(d&&Array.isArray(d.nhan_su))render(d)}},()=>{});
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

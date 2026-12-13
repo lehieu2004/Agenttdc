@@ -33,3 +33,8 @@ Thumbs.db
 
 # Bản đồ tri thức graphify (dựng lại tại máy, không đưa vào git)
 graphify-out/
+
+# Trang Văn phòng ảo dựng sẵn để đăng (tạo bằng docs/tien-do/tinh_van_phong.py)
+docs/tien-do/.dist/
+docs/tien-do/van-phong-du-lieu.json
+*.tsbuildinfo

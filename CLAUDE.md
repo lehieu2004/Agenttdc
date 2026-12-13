@@ -37,3 +37,8 @@
   - Sau khi sửa mã: chạy `graphify update .` (chỉ đọc lại mã, không tốn phí). Mỗi lần commit, gộp nhánh, chuyển nhánh cũng tự dựng lại (git hook).
   - Sau khi thêm hoặc sửa tài liệu (`docs/`, `decisions/`, `*.md`): chạy `/graphify . --update`.
 - Bước nhắc tự động trước mỗi lần tìm/đọc tệp nằm trong `.claude/settings.json` (cài bằng `graphify claude install`; gỡ bằng `graphify claude uninstall`).
+
+## 6. Tiến độ chung và Văn phòng ảo (mọi chat)
+- Mỗi phòng ban làm trong một chat riêng, nhưng **mọi chat dùng chung** dữ liệu tiến độ trong `docs/tien-do/` (`viec.json`, `hang-muc.json`, `director.json`, `nhat-ky.json`, `van-phong.json`).
+- **Mỗi khi xong một việc** (một đầu việc, một Agent, một quyết định của Director, một phòng ban mới): dùng skill **`cap-nhat-tien-do`** (`.claude/skills/cap-nhat-tien-do/SKILL.md`). Skill này cập nhật `TIEN-DO-AGENT.md`, trang "Tiến độ xây dựng Agent TDC" và trang "Văn phòng ảo 3D".
+- Agent mới hoặc phòng mới: thêm vào `docs/tien-do/van-phong.json` (gắn `hm` với hạng mục). Agent tự hiện trong văn phòng: bóng mờ → vàng kèm % khi đang xây → xanh khi hạng mục "Đang chạy".
