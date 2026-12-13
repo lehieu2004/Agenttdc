@@ -28,6 +28,12 @@
 
 ## 5. Bản đồ tri thức dự án (graphify)
 - Bản đồ nằm ở `graphify-out/` (không đưa vào lịch sử git): `graph.json`, `GRAPH_REPORT.md`, `graph.html`.
-- **Trước khi trả lời câu hỏi về kiến trúc, liên kết giữa tài liệu và mã, hoặc "X nằm ở đâu / ai gọi Y":** xem `graphify-out/GRAPH_REPORT.md` hoặc chạy `graphify query "<câu hỏi>"`, `graphify def|callers|callees <tên>` trước khi tìm thủ công trong tệp.
+- **Dùng bản đồ trước** lần tìm kiếm hoặc đọc tệp đầu tiên cho mọi câu hỏi về mã, kiến trúc, liên kết tài liệu–mã. Ghi quy tắc này vào lời giao việc cho mọi Agent phụ (subagent) có tìm hiểu mã.
+  - Tra cứu chính xác (trả về `tệp:dòng`): `graphify def <tên>`, `graphify callers <tên>` / `graphify callees <tên>` (thêm `--depth 3` để xem nhiều tầng), `graphify chain <A> <B>`, `graphify importers <tệp>`, `graphify tests <tên>`, `graphify outline <tệp>`. `callers` đã tự đối chiếu bằng rg, không cần tìm lại.
+  - Câu hỏi rộng (một tính năng trải qua nhiều tệp): `graphify query "<câu hỏi>"`. Quan hệ giữa hai khái niệm: `graphify path "<A>" "<B>"`. Giải thích một khái niệm: `graphify explain "<tên>"`. Nội dung dưới một tiêu đề Markdown: `graphify section "<tiêu đề>"` (khỏi mở tệp .md).
+  - Chỉ đọc tệp gốc ở đúng những dòng các lệnh trên chỉ tới. Chỉ đọc `GRAPH_REPORT.md` khi cần nhìn toàn cảnh kiến trúc hoặc khi các lệnh trên chưa đủ.
 - Bản đồ là ảnh chụp tại lần dựng gần nhất; khi trích dẫn, đọc lại đúng dòng trong tệp gốc để xác nhận.
-- **Cập nhật:** phần mã tự dựng lại sau mỗi lần commit (git hook). Sau khi thêm hoặc sửa tài liệu (`docs/`, `decisions/`, `*.md`), chạy `/graphify . --update`.
+- **Cập nhật:**
+  - Sau khi sửa mã: chạy `graphify update .` (chỉ đọc lại mã, không tốn phí). Mỗi lần commit, gộp nhánh, chuyển nhánh cũng tự dựng lại (git hook).
+  - Sau khi thêm hoặc sửa tài liệu (`docs/`, `decisions/`, `*.md`): chạy `/graphify . --update`.
+- Bước nhắc tự động trước mỗi lần tìm/đọc tệp nằm trong `.claude/settings.json` (cài bằng `graphify claude install`; gỡ bằng `graphify claude uninstall`).
