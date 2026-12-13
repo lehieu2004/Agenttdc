@@ -1,8 +1,10 @@
 # Thiết kế Phòng Marketing — TDC AI Enterprise
 
-**Phiên bản:** 0.1
-**Trạng thái:** Đề xuất, **chờ Human Director chốt**. Chưa triển khai, chưa tạo Agent mới.
-**Ngày:** 2026-12-12
+**Phiên bản:** 1.0
+**Trạng thái:** **Đã chốt** (Director chốt cơ cấu 8 bộ phận, 5 Agent ngày 2026-12-13). Cả 5 Agent đã có mã, đang chạy thử và chờ nghiệm thu; tiến độ xem `TIEN-DO-AGENT.md`.
+**Ngày:** 2026-12-12 (đề xuất) · 2026-12-13 (chốt)
+
+> Cột "Hiện trạng" ở mục 3 là ảnh chụp ngày 2026-12-12, trước khi xây các Agent. Hiện trạng mới nhất nằm trong ADR-0010 đến ADR-0014 và bảng tiến độ.
 **Quyết định đi kèm:** [ADR-0009](../../decisions/0009-marketing-department-structure.md)
 **Nguồn ý tưởng:** Bản bàn giao "Đánh giá và tư vấn xây dựng phòng AI Agent Marketing TDC" (trao đổi giữa Human Director và ChatGPT), đối chiếu với hệ thống đang chạy.
 
@@ -237,13 +239,13 @@ Con số 15–30 video mẫu là mục tiêu thử nghiệm, **không bảo đ�
 |---|---|---|---|
 | 1 | ~~Người xem chính là ai?~~ | ✅ **Đã chốt 2026-12-12: lãnh đạo, quản lý doanh nghiệp.** Phái sinh nói dưới góc quản trị rủi ro giá (mục 1) | Chưa nói |
 | 2 | ~~Chủ đề: chỉ cà phê và nguyên liệu công nghiệp, hay rộng như hiện nay?~~ | ✅ **Đã chốt 2026-12-12: chỉ cà phê và nguyên liệu công nghiệp.** Sau mở rộng ra 4 nhóm phái sinh (mục 1) | 5 nhóm nội dung: Kiến thức thị trường / Tin tức / Cung cầu / Kiến thức giao dịch (đã đổi thành phòng ngừa rủi ro) / Góc nhìn |
-| 3 | Ngoài cà phê, nhóm nguyên liệu công nghiệp làm những mặt hàng nào trước? | Chưa có | Chưa nói cụ thể |
-| 4 | Ngày và số ý tưởng mỗi tuần | 7 gợi ý, 20:00 thứ Bảy | 8–10 ý tưởng, thứ Hai |
-| 5 | Số video mỗi tuần | 7 (1 mỗi ngày) | Chưa chốt |
-| 6 | Phần mềm dựng | Hệ thống tự dựng bằng FFmpeg | Chưa chốt |
+| 3 | ~~Ngoài cà phê, nhóm nguyên liệu công nghiệp làm những mặt hàng nào trước?~~ | ✅ **Đã chốt 2026-12-12 (ADR-0010): tạm thời chỉ cà phê.** Mặt hàng khác có trong cấu hình nhưng tắt | Chưa nói cụ thể |
+| 4 | ~~Ngày và số ý tưởng mỗi tuần~~ | ✅ Giữ 7 gợi ý, 20:00 thứ Bảy (ADR-0008, ADR-0011) | 8–10 ý tưởng, thứ Hai |
+| 5 | ~~Số video mỗi tuần~~ | ✅ 7 (1 mỗi ngày) | Chưa chốt |
+| 6 | ~~Phần mềm dựng~~ | ✅ **Đã chốt 2026-12-13 (ADR-0012): hệ thống tự dựng**, Director quay điện thoại nhiều đoạn | Chưa chốt |
 | 7 | Có video và kịch bản mẫu chưa, ở đâu? | Thư mục `VIDEO/Video mẫu/` | 15–30 video |
 | 8 | Phong cách thương hiệu (giọng, hình ảnh, màu) | Lời nói đời thường, ít học thuật | Chưa chốt |
-| 9 | Ai viết danh sách câu cấm và câu lưu ý cuối video? | Có quy tắc chung "không khuyến nghị mua bán" | Chưa nói |
-| 10 | Giữ 8 bộ phận và 5 Agent như mục 3 và 5, hay tinh gọn hơn nữa? | — | 8 bộ phận |
+| 9 | ~~Ai viết danh sách câu cấm và câu lưu ý cuối video?~~ | ✅ **Director chốt 2026-12-13 (ADR-0013):** 35 câu cấm, 16 câu cần người xem, câu lưu ý chữ ở 4 giây cuối | Chưa nói |
+| 10 | ~~Giữ 8 bộ phận và 5 Agent như mục 3 và 5, hay tinh gọn hơn nữa?~~ | ✅ **Đã chốt 2026-12-13: giữ 8 bộ phận, 5 Agent** (ADR-0009) | 8 bộ phận |
 
 Khi Director chốt từng điểm, cập nhật ADR-0009 và các ADR liên quan (0005, 0008).

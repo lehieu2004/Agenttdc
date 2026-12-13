@@ -2,6 +2,11 @@
   {
     "ngay": "2026-12-13",
     "hm": "NT",
+    "viec": "Director chốt ADR-0009: Phòng Marketing giữ 8 bộ phận chức năng, 5 Agent; tài liệu thiết kế Phòng Marketing lên bản 1.0"
+  },
+  {
+    "ngay": "2026-12-13",
+    "hm": "NT",
     "viec": "Màn hình điều khiển Agent trên Bảng điều khiển: xem lịch, chạy ngay, tạm dừng, bật lại Agent A và E; nhật ký từng Agent; chỉ Director và quản trị kỹ thuật (ADR-0016, 13 bài kiểm tra)"
   },
   {

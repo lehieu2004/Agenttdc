@@ -27,7 +27,7 @@
 8. **Data & Analytics**
 9. **Brand & Quality**
 
-> **Khối Marketing (đề xuất, chờ chốt):** AI CMO phụ trách các phòng 1, 3–9 và dùng chung phòng 2 (Financial Intelligence), tổ chức theo 8 bộ phận chức năng và 5 Agent. Xem [marketing-department-design.md](marketing-department-design.md) và [ADR-0009](../../decisions/0009-marketing-department-structure.md).
+> **Khối Marketing (đã chốt 2026-12-13):** AI CMO phụ trách các phòng 1, 3–9 và dùng chung phòng 2 (Financial Intelligence), tổ chức theo 8 bộ phận chức năng và 5 Agent. Xem [marketing-department-design.md](marketing-department-design.md) và [ADR-0009](../../decisions/0009-marketing-department-structure.md).
 
 ## 4. Financial Intelligence Center (Bộ phận dùng chung)
 ### Các Agent dự kiến (triển khai ở Giai đoạn 7)

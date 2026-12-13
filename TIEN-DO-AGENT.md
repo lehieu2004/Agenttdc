@@ -51,7 +51,7 @@ TỔNG       ██████████████░░░░░░  69%  
 - [x] Duyệt ADR-0013 (Agent Kiểm duyệt) — 13/12
 - [x] Duyệt thiết kế Agent Học hỏi (ADR-0014) — 13/12: xác nhận quy tắc cả trên Telegram; YouTube tự lấy số liệu, TikTok tải tay; làm ngay phần học kênh khác; báo cáo 21:00 Chủ nhật
 - [ ] ⏳ Kết nối YouTube cho Agent Học hỏi (khi bắt đầu đăng YouTube): tạo ứng dụng trên Google Cloud rồi chạy lệnh kết nối một lần
-- [ ] ⏳ Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent?
+- [x] Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent — 13/12
 - [ ] ⏳ Đăng ký khóa USDA (nếu vẫn muốn dùng nguồn này)
 - [ ] ⏳ Lưu lại văn bản/email MXV đồng ý cho dùng số liệu làm căn cứ
 
@@ -218,6 +218,7 @@ TỔNG       ██████████████░░░░░░  69%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Director chốt ADR-0009: Phòng Marketing giữ 8 bộ phận chức năng, 5 Agent; tài liệu thiết kế Phòng Marketing lên bản 1.0 | 0 |
 | 2026-12-13 | Màn hình điều khiển Agent: xem lịch, chạy ngay, tạm dừng, bật lại Agent A và E; nhật ký từng Agent; chỉ Director và quản trị kỹ thuật (ADR-0016, 13 bài kiểm tra) | 0 |
 | 2026-12-13 | Bảng điều khiển ra mạng tại https://admin.tdcagen.id.vn (Cloudflare Tunnel, HTTPS); Văn phòng ảo 3D tại `/van-phong`; nâng Next.js bản vá bảo mật (ADR-0015) | 0 |
 | 2026-12-13 | Agent Học hỏi: kho quy tắc chỉ Director xác nhận, đề xuất tối đa 5 quy tắc mỗi tuần, nút Telegram, trang Học hỏi, số liệu TikTok/YouTube, ghi chép kênh khác, lịch 21:00 Chủ nhật | E |
