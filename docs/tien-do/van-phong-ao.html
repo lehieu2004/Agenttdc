@@ -93,6 +93,8 @@ footer{padding:20px 0 34px;font-size:13px;color:var(--mute)}
 <footer id="foot">Nguồn: <code>docs/tien-do/van-phong.json</code>, <code>viec.json</code>, <code>hang-muc.json</code>.</footer>
 </div>
 <script id="seed" type="application/json">SEED_JSON</script>
+<script src="van-phong-du-lieu.js"></script><!--CHI-MAU: khi mở thẳng tệp mẫu, lấy dữ liệu từ tệp này; lệnh dựng trang xóa dòng này-->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -369,7 +371,7 @@ function render(data){
  const key=JSON.stringify(data);if(key===current)return;current=key;
  prepare(data);texts();overview();build3d();
 }
-let seed={};try{seed=JSON.parse($('#seed').textContent)}catch(e){}
+let seed={};try{seed=JSON.parse($('#seed').textContent)}catch(e){seed=window.VP_SEED||{}}
 render(seed);
 if(!Array.isArray(seed.nhan_su)&&!window.claude){
  const n=document.createElement('p');

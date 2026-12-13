@@ -72,11 +72,16 @@ def main() -> None:
         states[p["trang_thai"]] = states.get(p["trang_thai"], 0) + 1
     print(f"Đã ghi {out.name}: {len(data['nhan_su'])} nhân sự {states}")
 
+    seed = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    # Để mở thẳng tệp mẫu van-phong-ao.html (kể cả khi trình duyệt mở lại sau khởi động máy) vẫn thấy đủ người.
+    (HERE / "van-phong-du-lieu.js").write_text(f"window.VP_SEED={seed};\n", encoding="utf-8")
+
     # Trang để đăng: mẫu van-phong-ao.html + dữ liệu dự phòng nhúng sẵn (khi trang chưa đọc được dữ liệu trực tuyến).
     tpl = HERE / "van-phong-ao.html"
     if tpl.exists():
-        seed = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-        page = tpl.read_text(encoding="utf-8").replace("SEED_JSON", seed, 1)
+        page = "\n".join(
+            line for line in tpl.read_text(encoding="utf-8").split("\n") if "<!--CHI-MAU" not in line
+        ).replace("SEED_JSON", seed, 1)
         dist = HERE / ".dist" / "index.html"
         dist.parent.mkdir(exist_ok=True)
         dist.write_text(page, encoding="utf-8")
