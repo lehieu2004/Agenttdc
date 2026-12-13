@@ -23,6 +23,16 @@ Quality control agent, Agent D (ADR-0013):
     python -m app.cli qc-video <version_id>          check again a draft video (Agent C calls this itself)
     python -m app.cli qc-reports [--version ...]     check reports, newest first, JSON
 
+Learning agent, Agent E (ADR-0014):
+    python -m app.cli learning-run [--date 2026-12-20] [--no-send]
+                                                     the weekly run (Sunday 21:00): edit ideas, rule
+                                                     proposals, video numbers, sample videos, report
+    python -m app.cli learning-report                the latest weekly report, JSON
+    python -m app.cli style-rules [--kind DIEN_DAT]  confirmed rules, JSON (reads only)
+    python -m app.cli metrics-import --file x.csv    read one TikTok analytics file (CSV)
+    python -m app.cli youtube-connect                Director only, once: allow reading the YouTube
+                                                     channel's numbers (opens the Google sign-in page)
+
 Market data agent (ADR-0010):
     python -m app.cli market-collect                 collect from allowed sources and verify
     python -m app.cli market-facts --commodity ROBUSTA --since 2026-12-01
@@ -85,6 +95,15 @@ def main() -> None:
     qv.add_argument("version_id", help="Version id as shown on the Dashboard, e.g. 1a2b3c4d-v2")
     qr = commands.add_parser("qc-reports", help="Agent D check reports, newest first, as JSON")
     qr.add_argument("--version", default="", help="Only this version id")
+    lr = commands.add_parser("learning-run", help="Agent E: the weekly learning run")
+    lr.add_argument("--date", help="Run as if today were this day (YYYY-MM-DD)")
+    lr.add_argument("--no-send", action="store_true", help="Do not send Telegram")
+    commands.add_parser("learning-report", help="Agent E: latest weekly report, as JSON")
+    sr = commands.add_parser("style-rules", help="Confirmed style rules, as JSON")
+    sr.add_argument("--kind", choices=["DIEN_DAT", "DUNG"])
+    mi = commands.add_parser("metrics-import", help="Read one TikTok analytics CSV")
+    mi.add_argument("--file", required=True)
+    commands.add_parser("youtube-connect", help="Director: allow reading the YouTube channel's numbers")
     commands.add_parser("market-collect", help="Collect market data from allowed sources")
     facts = commands.add_parser("market-facts", help="Facts that may be quoted, as JSON")
     facts.add_argument("--commodity")
@@ -120,6 +139,9 @@ def main() -> None:
             return
         if args.command.startswith("qc-"):
             _qc_command(db, args)
+            return
+        if args.command in ("learning-run", "learning-report", "style-rules", "metrics-import", "youtube-connect"):
+            _learning_command(db, args)
             return
         if args.command.startswith("market-"):
             _market_command(db, args)
@@ -237,6 +259,35 @@ def _qc_command(db, args) -> None:
     except QcError as exc:
         sys.exit(f"Không kiểm được: {exc}")
     _print(report_out(report))
+
+
+def _learning_command(db, args) -> None:
+    from pathlib import Path
+
+    from app.learning import metrics, rules, service
+
+    if args.command == "style-rules":
+        _print([rules.rule_out(db, r) for r in rules.active_rules(db, args.kind)])
+        return
+    if args.command == "learning-report":
+        _print(service.latest_report(db))
+        return
+    if args.command == "youtube-connect":
+        from app.notify import ENV_FILE, save_env
+
+        try:
+            metrics.youtube_connect(save_env, ENV_FILE)
+        except metrics.MetricsError as exc:
+            sys.exit(str(exc))
+        return
+    today = rules.today_vn()
+    if args.command == "metrics-import":
+        _print(metrics.import_tiktok_file(db, Path(args.file), today))
+        return
+    day = date.fromisoformat(args.date) if args.date else today
+    report = service.run_week(db, day, send=not args.no_send)
+    _print({"week_start": report["week_start"], "run": report["run"],
+            "proposed": [r["code"] for r in report["proposed_this_week"]]})
 
 
 READ_ONLY_MARKET_COMMANDS = {"market-facts", "market-attention", "market-sources"}
