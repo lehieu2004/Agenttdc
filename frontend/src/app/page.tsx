@@ -40,6 +40,7 @@ const VIEWS = [
   { id: "produce", name: "Sản xuất" },
   { id: "learn", name: "Học hỏi" },
   { id: "agents", name: "Agent" },
+  { id: "office", name: "Văn phòng ảo" },
   { id: "log", name: "Nhật ký" },
 ] as const;
 
@@ -245,6 +246,16 @@ export default function HomePage() {
         )}
         {view === "agents" && canSteer && (
           <AgentsView token={token} onGo={(id) => go(id as ViewId)} onDone={(m) => { setError(""); setSuccess(m); }} onError={onError} />
+        )}
+        {view === "office" && (
+          <div className="stack">
+            <p className="muted">
+              Toàn bộ nhân sự và tiến độ xây dựng Agent, cập nhật mỗi khi một chat làm xong việc.{" "}
+              <a href="/van-phong" target="_blank" rel="noopener">Mở toàn màn hình</a>
+            </p>
+            {/* Trang tĩnh public/van-phong/ (dựng bằng docs/tien-do/tinh_van_phong.py), cùng địa chỉ với trang quản trị. */}
+            <iframe className="office-frame" src="/van-phong" title="Văn phòng ảo 3D" />
+          </div>
         )}
         {view === "log" && <LogView logs={data.logs} runs={data.runs} />}
       </main>
