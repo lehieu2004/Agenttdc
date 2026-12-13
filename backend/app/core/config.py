@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     video_preset: str = "medium"  # x264 speed; tests use ultrafast
     speech_model_path: str = str(Path(__file__).resolve().parents[2] / ".models" / "phowhisper-medium-ct2")
     speech_device: str = "cpu"
+    # Agent E, learning agent (ADR-0014)
+    editing_standard_path: str = str(Path(__file__).resolve().parents[3] / "docs" / "06-content" / "tieu-chuan-dung-tdc.md")
+    learning_model: str = "claude-opus-5-5"
+    tiktok_metrics_dir: str = str(Path(__file__).resolve().parents[3] / "VIDEO" / "So lieu" / "TikTok")
+    sample_video_dir: str = str(Path(__file__).resolve().parents[3] / "VIDEO" / "Video mẫu")
+    youtube_client_id: str = ""  # set by `python -m app.cli youtube-connect`, kept in .env only
+    youtube_client_secret: str = ""
+    youtube_refresh_token: str = ""
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
     qc_model: str = "claude-opus-5-5"  # Agent D reads for "lấp lửng" sentences (ADR-0013)

@@ -128,4 +128,8 @@ thời lượng; số cảnh liền; độ dài trung bình mỗi cảnh; số l
 
 ## 13. Quy tắc dựng đã xác nhận
 
-*(Chưa có. Chỉ Director thêm.)*
+Chỉ Director xác nhận (trên Bảng điều khiển hoặc Telegram); Agent Học hỏi (Agent E) chỉ đề xuất. Mã chép quy tắc đã xác nhận vào giữa hai dấu mốc dưới đây (ADR-0014). Quy tắc có đổi con số trong bộ tiêu chuẩn không tự đổi mã của Agent C: nó cần một bản tiêu chuẩn mới.
+
+<!-- QUY-TAC-TU-DONG: BAT-DAU — phần này do mã viết khi Director quyết định trên Bảng điều khiển hoặc Telegram (ADR-0014); đừng sửa tay -->
+*(Chưa có quy tắc nào.)*
+<!-- QUY-TAC-TU-DONG: KET-THUC -->

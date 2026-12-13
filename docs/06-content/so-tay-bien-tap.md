@@ -204,10 +204,12 @@ Director chốt 2026-12-13 (bản B1). Nguyên văn:
 
 ## 15. Quy tắc đã xác nhận
 
-Quy tắc diễn đạt Director đã xác nhận. **Chỉ Director thêm, sửa hoặc bỏ.** Sau này Agent Học hỏi (Agent E) đề xuất, Director xác nhận trên Bảng điều khiển, và mục này sẽ đọc từ kho quy tắc.
+Quy tắc diễn đạt Director đã xác nhận. **Chỉ Director thêm, sửa hoặc bỏ.** Agent Học hỏi (Agent E) đề xuất; Director xác nhận trên Bảng điều khiển hoặc Telegram; mã chép quy tắc từ kho quy tắc vào giữa hai dấu mốc dưới đây (ADR-0014). Không sửa tay phần giữa hai dấu mốc: lần quyết định sau sẽ ghi đè.
 
 Mỗi quy tắc ghi: nội dung (một câu làm được), ví dụ trước và sau, phạm vi (mọi video hay riêng một loại), ngày xác nhận.
 
 Khi hai quy tắc mâu thuẫn, quy tắc xác nhận sau được ưu tiên.
 
+<!-- QUY-TAC-TU-DONG: BAT-DAU — phần này do mã viết khi Director quyết định trên Bảng điều khiển hoặc Telegram (ADR-0014); đừng sửa tay -->
 *(Chưa có quy tắc nào.)*
+<!-- QUY-TAC-TU-DONG: KET-THUC -->

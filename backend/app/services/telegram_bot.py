@@ -27,6 +27,7 @@ from app.services.telegram_service import TelegramError, call_api, is_configured
 logger = logging.getLogger(__name__)
 
 BUTTON = re.compile(r"(ok|fix):(\d{4}-\d{2}-\d{2}):([0-9a-f]{16})")
+RULE_BUTTON = re.compile(r"rule:(ok|no):([0-9a-f-]{36})")  # Agent E proposals (ADR-0014)
 NOTE_REF = re.compile(r"Mã: (\d{4}-\d{2}-\d{2})/([0-9a-f]{16})")
 RETRY_SECONDS = 10
 
@@ -104,6 +105,15 @@ def handle_update(db: Session, update: dict) -> None:
         if str(query.get("from", {}).get("id")) != chat_id or str(message.get("chat", {}).get("id")) != chat_id:
             return
         _try_api("answerCallbackQuery", callback_query_id=query["id"])
+        rule_match = RULE_BUTTON.fullmatch(query.get("data", ""))
+        if rule_match:
+            from app.learning.service import telegram_decide
+
+            done, reply = telegram_decide(db, *rule_match.groups())
+            send_message(reply)
+            if done:
+                _try_api("editMessageReplyMarkup", chat_id=chat_id, message_id=message["message_id"])
+            return
         match = BUTTON.fullmatch(query.get("data", ""))
         if not match:
             return

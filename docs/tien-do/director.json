@@ -58,5 +58,11 @@
     "mo_khoa": "A",
     "xong": 0,
     "uu_tien": 3
+  },
+  {
+    "viec": "Duyệt toàn bộ thiết kế Agent Học hỏi (ADR-0014). Đã chốt 13/12: xác nhận quy tắc cả trên Telegram, YouTube tự lấy số liệu + TikTok tải tay, làm ngay phần học kênh khác, báo cáo 21:00 Chủ nhật",
+    "mo_khoa": "E",
+    "xong": 0,
+    "uu_tien": 2
   }
 ]

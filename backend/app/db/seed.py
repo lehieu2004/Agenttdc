@@ -29,6 +29,7 @@ def init_and_seed() -> dict[str, str]:
             ("media_agent", "Media Production Agent", UserRole.AGENT_SERVICE.value, dept.id),
             ("market_data_agent", "Agent Dữ liệu thị trường", UserRole.MARKET_DATA_AGENT.value, fin.id),
             ("qc_agent", "Agent Kiểm duyệt", UserRole.QC_AGENT.value, dept.id),
+            ("learning_agent", "Agent Học hỏi", UserRole.LEARNING_AGENT.value, dept.id),
         ]
         created_ids: dict[str, str] = {"department_media_id": dept.id}
         for username, display_name, role, dept_id in baseline_users:
@@ -64,6 +65,11 @@ def init_and_seed() -> dict[str, str]:
         baseline_agents.append(
             ("market_data_agent", "Agent Dữ liệu thị trường (Agent A)",
              "Thu thập, xác minh số liệu hàng hóa; bản tin thị trường tuần (ADR-0010)", fin.id)
+        )
+        baseline_agents.append(
+            ("learning_agent", "Agent Học hỏi (Agent E)",
+             "Học từ lần sửa của Director, số liệu xem và kênh khác; chỉ đề xuất quy tắc, "
+             "không tự xác nhận (ADR-0014)", dept.id)
         )
         for code, name, desc, dept_id in baseline_agents:
             if db.scalar(select(Agent).where(Agent.code == code)) is None:

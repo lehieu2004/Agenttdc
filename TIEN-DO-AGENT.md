@@ -21,7 +21,7 @@
 | B | Agent Biên tập nội dung | **53%** (9/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
 | C | Agent Dựng video | **93%** (14/15) | Mã xong, chờ cảnh quay thật | **Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ** |
 | D | Agent Kiểm duyệt | **82%** (9/11) | Mã xong, chờ video thật | **Khởi động lại máy chủ**; kiểm video thật đầu tiên khi Agent C dựng được |
-| E | Agent Học hỏi | **14%** (1/7) | Chưa bắt đầu | Viết thiết kế; đã có dữ liệu bản trước–sau để học |
+| E | Agent Học hỏi | **14%** (1/7) | Dự thảo thiết kế, chờ Director duyệt | **Director duyệt ADR-0014 và chốt 5 điểm** |
 | — | Báo cáo tài chính 07:00 hằng ngày | **0%** (0/3) | Chưa bắt đầu | Làm sau khi Agent A ổn định |
 
 ```
@@ -49,6 +49,7 @@ TỔNG       █████████████░░░░░░░  65%  
 - [ ] ⏳ Gửi 15–30 video mẫu vào `VIDEO/Video mẫu/` → cần để chỉnh phong cách, logo, nhạc
 - [x] Chốt danh sách câu cấm và câu lưu ý cuối video — 13/12 (35 câu cấm, 16 câu cần người xem, câu lưu ý chữ 4 giây cuối)
 - [x] Duyệt ADR-0013 (Agent Kiểm duyệt) — 13/12
+- [ ] ⏳ **Duyệt toàn bộ thiết kế Agent Học hỏi (ADR-0014)** — đã chốt 13/12: xác nhận quy tắc cả trên Telegram; YouTube tự lấy số liệu, TikTok tải tay; làm ngay phần học kênh khác; báo cáo 21:00 Chủ nhật
 - [ ] ⏳ Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent?
 - [ ] ⏳ Đăng ký khóa USDA (nếu vẫn muốn dùng nguồn này)
 - [ ] ⏳ Lưu lại văn bản/email MXV đồng ý cho dùng số liệu làm căn cứ
@@ -175,14 +176,16 @@ TỔNG       █████████████░░░░░░░  65%  
 ### E. Agent Học hỏi — 14%
 
 - [x] Đã có dữ liệu đầu vào: bản trước–sau mỗi lần sửa kịch bản (từ Agent B)
-- [ ] Tài liệu yêu cầu và ADR
+- [ ] ⏳ Tài liệu yêu cầu và ADR-0014 — dự thảo xong 13/12, chờ Director duyệt
 - [ ] Kho quy tắc diễn đạt và quy tắc dựng (chỉ Director xác nhận)
 - [ ] Gom các lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần
 - [ ] Trang xem cặp trước–sau trên Bảng điều khiển
 - [ ] Báo cáo hiệu quả tuần (lượt xem, tỷ lệ xem hết...)
 - [ ] Chạy thật: có ít nhất 10 quy tắc được Director xác nhận
 
-👉 **Việc tiếp theo:** viết thiết kế; cần khoảng 4 tuần dữ liệu sửa kịch bản (khoảng giữa tháng 1/2027) mới đề xuất được quy tắc đầu tiên.
+> Kiểm tra dữ liệu thật 13/12: mới có 1 lần "Cần sửa" và lần đó xảy ra trước khi có bảng lưu phiên bản, nên **chưa có cặp trước–sau nào dùng được**; 0 video, 0 phiếu kiểm tra.
+
+👉 **Việc tiếp theo:** Director duyệt ADR-0014; rồi viết mã. Quy tắc đầu tiên dự kiến khoảng 10/01/2027; 10 quy tắc đã xác nhận khoảng cuối tháng 1 – đầu tháng 2/2027.
 
 ### Báo cáo tài chính 07:00 hằng ngày — 0%
 
@@ -198,6 +201,7 @@ TỔNG       █████████████░░░░░░░  65%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Viết dự thảo tài liệu yêu cầu và ADR-0014 cho Agent Học hỏi; kiểm tra dữ liệu thật | E |
 | 2026-12-13 | Agent Kiểm duyệt: kiểm kỹ thuật, khớp kịch bản, số liệu, câu cấm, cảnh gốc; phiếu cạnh nút Duyệt; chỉ Agent D hoặc Director nộp video (182 bài kiểm tra đạt) | D |
 | 2026-12-13 | Director duyệt ADR-0013, chốt 35 câu cấm, 16 câu cần người xem, câu lưu ý cuối video | D |
 | 2026-12-13 | Agent Dựng video: cắt ghép, làm sạch giọng, phụ đề theo kịch bản đã duyệt, chữ lớn, chép vào Hoàn thành sau duyệt (134 bài kiểm tra đạt) | C |

@@ -1,6 +1,11 @@
 [
   {
     "ngay": "2026-12-13",
+    "hm": "E",
+    "viec": "Viết dự thảo tài liệu yêu cầu và ADR-0014 cho Agent Học hỏi; kiểm tra dữ liệu thật: chưa có cặp trước–sau nào dùng được"
+  },
+  {
+    "ngay": "2026-12-13",
     "hm": "D",
     "viec": "Agent Kiểm duyệt: kiểm kỹ thuật, khớp kịch bản, số liệu, câu cấm, cảnh gốc; phiếu cạnh nút Duyệt; chỉ Agent D hoặc Director nộp video (182 bài kiểm tra đạt)"
   },

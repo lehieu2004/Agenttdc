@@ -44,8 +44,8 @@
     "ky_hieu": "E",
     "ten": "Học hỏi",
     "mo_ta": "Rút quy tắc phong cách từ các lần sửa",
-    "tinh_trang": "Chưa bắt đầu",
-    "tiep_theo": "Viết thiết kế; cần khoảng 4 tuần dữ liệu sửa kịch bản"
+    "tinh_trang": "Dự thảo thiết kế, chờ Director duyệt",
+    "tiep_theo": "Director duyệt ADR-0014 và chốt 5 điểm; rồi viết mã. Nghiệm thu thật cần 4–8 tuần dữ liệu sửa"
   },
   {
     "hm": "BC",

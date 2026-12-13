@@ -22,6 +22,7 @@ class UserRole(StrEnum):
     AGENT_SERVICE = "AGENT_SERVICE"
     MARKET_DATA_AGENT = "MARKET_DATA_AGENT"  # Agent A, ADR-0010
     QC_AGENT = "QC_AGENT"  # Agent D, ADR-0013: may only move a checked video DRAFT → IN_REVIEW
+    LEARNING_AGENT = "LEARNING_AGENT"  # Agent E, ADR-0014: may only PROPOSE style rules
 
 
 class TaskStatus(StrEnum):
@@ -331,3 +332,7 @@ class QcReport(Base):
 
 event.listen(QcReport, "before_update", _forbid("update"))
 event.listen(QcReport, "before_delete", _forbid("delete"))
+
+
+# Agent E tables (ADR-0014) register on the same metadata.
+from app.learning import models as _learning_models  # noqa: E402,F401
