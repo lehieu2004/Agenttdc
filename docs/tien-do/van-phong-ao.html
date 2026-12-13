@@ -371,6 +371,12 @@ function render(data){
 }
 let seed={};try{seed=JSON.parse($('#seed').textContent)}catch(e){}
 render(seed);
+if(!Array.isArray(seed.nhan_su)&&!window.claude){
+ const n=document.createElement('p');
+ n.style.cssText='margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#990f3d;color:#fff;font-weight:600';
+ n.textContent='Đây là tệp mẫu, chưa có dữ liệu nhân sự. Hãy mở trang đã dựng: docs/tien-do/.dist/index.html (dựng bằng lệnh python docs/tien-do/tinh_van_phong.py), hoặc trang Văn phòng ảo 3D trên Claude.';
+ document.querySelector('header').appendChild(n);
+}
 (async()=>{
  try{
   if(!window.claude||!claude.use)return;
