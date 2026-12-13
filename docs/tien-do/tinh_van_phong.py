@@ -81,6 +81,11 @@ def main() -> None:
         dist.parent.mkdir(exist_ok=True)
         dist.write_text(page, encoding="utf-8")
         print(f"Đã dựng trang: {dist}")
+        # Bản cho trang web (Vercel): phục vụ tại /van-phong; cập nhật khi chạy lại lệnh này rồi git push.
+        web = HERE.parents[1] / "frontend" / "public" / "van-phong" / "index.html"
+        web.parent.mkdir(parents=True, exist_ok=True)
+        web.write_text(page, encoding="utf-8")
+        print(f"Đã dựng trang web: {web}")
 
 
 if __name__ == "__main__":
