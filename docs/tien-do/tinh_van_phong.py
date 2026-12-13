@@ -15,6 +15,7 @@ Chạy:  python docs/tien-do/tinh_van_phong.py
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -73,15 +74,14 @@ def main() -> None:
     print(f"Đã ghi {out.name}: {len(data['nhan_su'])} nhân sự {states}")
 
     seed = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    # Để mở thẳng tệp mẫu van-phong-ao.html (kể cả khi trình duyệt mở lại sau khởi động máy) vẫn thấy đủ người.
-    (HERE / "van-phong-du-lieu.js").write_text(f"window.VP_SEED={seed};\n", encoding="utf-8")
 
-    # Trang để đăng: mẫu van-phong-ao.html + dữ liệu dự phòng nhúng sẵn (khi trang chưa đọc được dữ liệu trực tuyến).
+    # Ghi dữ liệu thẳng vào tệp mẫu van-phong-ao.html: mở tệp này bằng bất kỳ trình duyệt nào
+    # (kể cả khung xem tệp tĩnh của ứng dụng, sau khi khởi động lại máy) vẫn thấy đủ người.
     tpl = HERE / "van-phong-ao.html"
     if tpl.exists():
-        page = "\n".join(
-            line for line in tpl.read_text(encoding="utf-8").split("\n") if "<!--CHI-MAU" not in line
-        ).replace("SEED_JSON", seed, 1)
+        seed_tag = re.compile(r'(<script id="seed" type="application/json">)(.*?)(</script>)', re.S)
+        page = seed_tag.sub(lambda m: m.group(1) + seed + m.group(3), tpl.read_text(encoding="utf-8"), count=1)
+        tpl.write_text(page, encoding="utf-8")
         dist = HERE / ".dist" / "index.html"
         dist.parent.mkdir(exist_ok=True)
         dist.write_text(page, encoding="utf-8")

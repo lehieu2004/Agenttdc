@@ -37,5 +37,4 @@ graphify-out/
 # Trang Văn phòng ảo dựng sẵn để đăng (tạo bằng docs/tien-do/tinh_van_phong.py)
 docs/tien-do/.dist/
 docs/tien-do/van-phong-du-lieu.json
-docs/tien-do/van-phong-du-lieu.js
 *.tsbuildinfo
