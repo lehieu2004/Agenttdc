@@ -21,7 +21,7 @@
 | B | Agent Biên tập nội dung | **53%** (9/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
 | C | Agent Dựng video | **93%** (14/15) | Mã xong, chờ cảnh quay thật | **Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ** |
 | D | Agent Kiểm duyệt | **82%** (9/11) | Mã xong, chờ video thật | **Khởi động lại máy chủ**; kiểm video thật đầu tiên khi Agent C dựng được |
-| E | Agent Học hỏi | **14%** (1/7) | Dự thảo thiết kế, chờ Director duyệt | **Director duyệt ADR-0014 và chốt 5 điểm** |
+| E | Agent Học hỏi | **63%** (10/16) | Mã xong, chờ dữ liệu thật | **Khởi động lại máy chủ**; báo cáo đầu tiên 21:00 CN 20/12 |
 | — | Báo cáo tài chính 07:00 hằng ngày | **0%** (0/3) | Chưa bắt đầu | Làm sau khi Agent A ổn định |
 
 ```
@@ -30,9 +30,9 @@ Agent A    ███████████████░░░░░  75%
 Agent B    ███████████░░░░░░░░░  53%
 Agent C    ███████████████████░  93%
 Agent D    ████████████████░░░░  82%
-Agent E    ███░░░░░░░░░░░░░░░░░  14%
+Agent E    █████████████░░░░░░░  63%
 BC 07:00   ░░░░░░░░░░░░░░░░░░░░   0%
-TỔNG       █████████████░░░░░░░  65%  (52/80 đầu việc)
+TỔNG       ██████████████░░░░░░  69%  (61/89 đầu việc)
 ```
 
 ---
@@ -49,7 +49,8 @@ TỔNG       █████████████░░░░░░░  65%  
 - [ ] ⏳ Gửi 15–30 video mẫu vào `VIDEO/Video mẫu/` → cần để chỉnh phong cách, logo, nhạc
 - [x] Chốt danh sách câu cấm và câu lưu ý cuối video — 13/12 (35 câu cấm, 16 câu cần người xem, câu lưu ý chữ 4 giây cuối)
 - [x] Duyệt ADR-0013 (Agent Kiểm duyệt) — 13/12
-- [ ] ⏳ **Duyệt toàn bộ thiết kế Agent Học hỏi (ADR-0014)** — đã chốt 13/12: xác nhận quy tắc cả trên Telegram; YouTube tự lấy số liệu, TikTok tải tay; làm ngay phần học kênh khác; báo cáo 21:00 Chủ nhật
+- [x] Duyệt thiết kế Agent Học hỏi (ADR-0014) — 13/12: xác nhận quy tắc cả trên Telegram; YouTube tự lấy số liệu, TikTok tải tay; làm ngay phần học kênh khác; báo cáo 21:00 Chủ nhật
+- [ ] ⏳ Kết nối YouTube cho Agent Học hỏi (khi bắt đầu đăng YouTube): tạo ứng dụng trên Google Cloud rồi chạy lệnh kết nối một lần
 - [ ] ⏳ Chốt cơ cấu phòng Marketing (ADR-0009): giữ 8 bộ phận, 5 Agent?
 - [ ] ⏳ Đăng ký khóa USDA (nếu vẫn muốn dùng nguồn này)
 - [ ] ⏳ Lưu lại văn bản/email MXV đồng ý cho dùng số liệu làm căn cứ
@@ -173,19 +174,33 @@ TỔNG       █████████████░░░░░░░  65%  
 
 👉 **Việc tiếp theo:** khởi động lại máy chủ; khi Agent C dựng video thật đầu tiên, Agent D tự kiểm và Claude đo nghiệm thu.
 
-### E. Agent Học hỏi — 14%
+### E. Agent Học hỏi — 63%
 
-- [x] Đã có dữ liệu đầu vào: bản trước–sau mỗi lần sửa kịch bản (từ Agent B)
-- [ ] ⏳ Tài liệu yêu cầu và ADR-0014 — dự thảo xong 13/12, chờ Director duyệt
-- [ ] Kho quy tắc diễn đạt và quy tắc dựng (chỉ Director xác nhận)
-- [ ] Gom các lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần
-- [ ] Trang xem cặp trước–sau trên Bảng điều khiển
-- [ ] Báo cáo hiệu quả tuần (lượt xem, tỷ lệ xem hết...)
-- [ ] Chạy thật: có ít nhất 10 quy tắc được Director xác nhận
+**Thiết kế**
+- [x] Dữ liệu đầu vào: bản trước–sau mỗi lần sửa kịch bản (từ Agent B)
+- [x] Tài liệu yêu cầu và ADR-0014 — Director duyệt 13/12
 
-> Kiểm tra dữ liệu thật 13/12: mới có 1 lần "Cần sửa" và lần đó xảy ra trước khi có bảng lưu phiên bản, nên **chưa có cặp trước–sau nào dùng được**; 0 video, 0 phiếu kiểm tra.
+**Xây dựng**
+- [x] Kho quy tắc diễn đạt và quy tắc dựng — chỉ Director xác nhận, chặn ngay trong mã
+- [x] Gom lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần (căn cứ ≥ 2 lần sửa ở ≥ 2 bài)
+- [x] Quy tắc đã xác nhận tự ghi vào sổ tay biên tập mục 15 và tiêu chuẩn dựng mục 13
+- [x] Nút Xác nhận / Từ chối trên Telegram
+- [x] Trang **Học hỏi** trên Bảng điều khiển: báo cáo, quy tắc, cặp trước–sau, số liệu xem, kênh khác
+- [x] Báo cáo tuần 21:00 Chủ nhật (lịch Windows đã đặt, lần đầu 20/12); số liệu TikTok (tệp) và YouTube
+- [x] Ghi chép cách làm của kênh khác (từ video mẫu và đường dẫn Director gửi)
+- [x] 36 bài kiểm tra tự động; toàn bộ bài kiểm tra của dự án đạt
+- [ ] **Khởi động lại máy chủ** để trang Học hỏi và nút Telegram dùng mã mới
+- [ ] ⏳ Kết nối YouTube (Director làm một lần, khi bắt đầu đăng YouTube)
 
-👉 **Việc tiếp theo:** Director duyệt ADR-0014; rồi viết mã. Quy tắc đầu tiên dự kiến khoảng 10/01/2027; 10 quy tắc đã xác nhận khoảng cuối tháng 1 – đầu tháng 2/2027.
+**Nghiệm thu chạy thật (cần dữ liệu nhiều tuần)**
+- [ ] Báo cáo chạy đúng giờ 4 Chủ nhật liên tiếp (từ 20/12)
+- [ ] Quy tắc đề xuất đầu tiên; Director xác nhận ít nhất một nửa — dự kiến khoảng 10/01/2027
+- [ ] Có ít nhất 10 quy tắc được Director xác nhận — dự kiến cuối tháng 1 – đầu tháng 2/2027
+- [ ] Tỷ lệ duyệt ngay lần đầu và mức sửa tốt hơn mốc tuần 14–20/12 — khoảng tháng 2/2027
+
+> Dữ liệu thật 13/12: chưa có cặp trước–sau nào dùng được (lần "Cần sửa" duy nhất xảy ra trước khi có bảng lưu phiên bản). Báo cáo các tuần đầu sẽ ghi "chưa đủ dữ liệu" — đó là bình thường.
+
+👉 **Việc tiếp theo:** khởi động lại máy chủ; 21:00 Chủ nhật 20/12 có báo cáo đầu tiên. Bắt đầu đăng video thì chép tệp số liệu TikTok (dạng CSV) vào `VIDEO/So lieu/TikTok`; muốn AI học cách làm của kênh khác thì thả video mẫu vào `VIDEO/Video mẫu` (mỗi kênh một thư mục con).
 
 ### Báo cáo tài chính 07:00 hằng ngày — 0%
 
@@ -201,6 +216,8 @@ TỔNG       █████████████░░░░░░░  65%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Agent Học hỏi: kho quy tắc chỉ Director xác nhận, đề xuất tối đa 5 quy tắc mỗi tuần, nút Telegram, trang Học hỏi, số liệu TikTok/YouTube, ghi chép kênh khác, lịch 21:00 Chủ nhật | E |
+| 2026-12-13 | Director duyệt thiết kế Agent Học hỏi (ADR-0014) | E |
 | 2026-12-13 | Viết dự thảo tài liệu yêu cầu và ADR-0014 cho Agent Học hỏi; kiểm tra dữ liệu thật | E |
 | 2026-12-13 | Agent Kiểm duyệt: kiểm kỹ thuật, khớp kịch bản, số liệu, câu cấm, cảnh gốc; phiếu cạnh nút Duyệt; chỉ Agent D hoặc Director nộp video (182 bài kiểm tra đạt) | D |
 | 2026-12-13 | Director duyệt ADR-0013, chốt 35 câu cấm, 16 câu cần người xem, câu lưu ý cuối video | D |

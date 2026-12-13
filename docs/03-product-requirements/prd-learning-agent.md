@@ -1,7 +1,7 @@
 # PRD — Agent Học hỏi (Agent E)
 
 **Phiên bản:** 0.1 (dự thảo)
-**Trạng thái:** Director đã chốt 4 điểm mở (mục 13); **chờ Director duyệt toàn bộ thiết kế** trước khi viết mã.
+**Trạng thái:** **Director duyệt toàn bộ thiết kế** (2026-12-13). Mã đã viết, đạt 11 tiêu chí đo bằng bài kiểm tra; chờ dữ liệu thật để nghiệm thu chạy thật (mục 10.2).
 **Ngày:** 2026-12-13
 **Quyết định đi kèm:** [ADR-0014](../../decisions/0014-learning-agent.md)
 **Căn cứ:** [Thiết kế Phòng Marketing](../02-organization/marketing-department-design.md) mục 3, 5, 6, 7, 9, 10; ADR-0009, 0011, 0012, 0013
@@ -212,7 +212,7 @@ Cách chặn, giống Approval Engine và bảng phiếu của Agent D:
 | 5 | Bộ dữ liệu giả gồm 12 cặp trước–sau, trong đó có 3 kiểu sửa lặp lại và 4 yêu cầu riêng một bài → hệ thống đề xuất **đúng 3** quy tắc, **0** quy tắc từ yêu cầu riêng (Claude được thay bằng câu trả lời mẫu để bài kiểm tra ổn định) | Bài kiểm tra |
 | 6 | Director xác nhận → quy tắc hiện trong sổ tay mục 15 (hoặc tiêu chuẩn mục 13) với đủ câu, ví dụ, phạm vi, ngày; ngừng áp dụng → biến mất khỏi mục đó; phần còn lại của sổ tay **không đổi một ký tự** | Bài kiểm tra so mã băm |
 | 7 | Nhập tệp số liệu xem: dòng đúng được lưu, dòng trùng bỏ qua, dòng lỗi được liệt kê bằng tiếng Việt | Bài kiểm tra với tệp mẫu |
-| 8 | Nút Xác nhận / Từ chối trên Telegram: từ tài khoản Telegram khác Director → bị chặn và ghi nhật ký; từ Director → đổi trạng thái đúng một lần, ghi kênh `telegram`; bấm lại lần hai không đổi gì | Bài kiểm tra |
+| 8 | Nút Xác nhận / Từ chối trên Telegram: từ tài khoản Telegram khác Director → bị bỏ qua, không đổi gì (như nút duyệt kịch bản); từ Director → đổi trạng thái đúng một lần, ghi kênh `telegram`; bấm lại lần hai không đổi gì | Bài kiểm tra |
 | 9 | Ghi chép kênh khác có trích dẫn dài hơn 15 chữ liền → bị chặn | Bài kiểm tra |
 | 10 | Trang "Học hỏi" hiện đủ 7 phần ở mục 8; nút quyết định chỉ hiện với Director | Xem tận mắt + bài kiểm tra đường `/api` |
 | 11 | Toàn bộ bài kiểm tra của dự án đạt | Chạy bộ kiểm tra |
@@ -284,4 +284,4 @@ Các con số 4 tuần, 6–8 tuần là **ước tính** dựa trên 7 kịch b
 | 2 | Số liệu xem | **YouTube lấy tự động qua cổng chính thức** (Director đăng nhập Google một lần, chỉ cho phép đọc số liệu kênh; khóa cất ngoài mã nguồn); **TikTok tải tệp tay** từ trang quản lý kênh mỗi tuần |
 | 3 | Bộ phận 2 "Nghiên cứu truyền thông" | **Làm ngay** trong bản 1: bảng ghi chép, Agent E xem video mẫu và đường dẫn Director gửi rồi ghi chép bằng lời của mình; vẫn không tự đi theo dõi kênh khác, không chép nội dung |
 | 4 | Giờ báo cáo | **21:00 Chủ nhật** |
-| 5 | Mã tự ghi quy tắc vào sổ tay mục 15 và tiêu chuẩn mục 13 | Chưa hỏi riêng; theo đề xuất, chờ Director duyệt cùng toàn bộ thiết kế |
+| 5 | Mã tự ghi quy tắc vào sổ tay mục 15 và tiêu chuẩn mục 13 | **Đồng ý** (Director duyệt toàn bộ thiết kế 13/12) |

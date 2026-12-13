@@ -60,9 +60,15 @@
     "uu_tien": 3
   },
   {
-    "viec": "Duyệt toàn bộ thiết kế Agent Học hỏi (ADR-0014). Đã chốt 13/12: xác nhận quy tắc cả trên Telegram, YouTube tự lấy số liệu + TikTok tải tay, làm ngay phần học kênh khác, báo cáo 21:00 Chủ nhật",
+    "viec": "Duyệt thiết kế Agent Học hỏi (ADR-0014) — 13/12",
+    "mo_khoa": "E",
+    "xong": 1,
+    "uu_tien": 2
+  },
+  {
+    "viec": "Kết nối YouTube cho Agent Học hỏi: tạo ứng dụng trên Google Cloud rồi chạy lệnh kết nối một lần (khi bắt đầu đăng YouTube)",
     "mo_khoa": "E",
     "xong": 0,
-    "uu_tien": 2
+    "uu_tien": 3
   }
 ]

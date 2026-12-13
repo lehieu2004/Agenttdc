@@ -570,23 +570,79 @@
   {
     "hm": "E",
     "buoc": "Thiết kế",
-    "viec": "Tài liệu yêu cầu và ADR",
-    "xong": 0,
-    "trang_thai": "cho",
-    "ghi_chu": "Dự thảo ADR-0014 xong 13/12, chờ Director duyệt và chốt 5 điểm"
+    "viec": "Tài liệu yêu cầu và ADR-0014",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Director duyệt 13/12"
   },
   {
     "hm": "E",
     "buoc": "Xây dựng",
     "viec": "Kho quy tắc diễn đạt và quy tắc dựng (chỉ Director xác nhận)",
-    "xong": 0,
-    "trang_thai": "chua",
-    "ghi_chu": ""
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Chặn trong mã, có bài kiểm tra tấn công"
   },
   {
     "hm": "E",
     "buoc": "Xây dựng",
     "viec": "Gom lần sửa giống nhau, đề xuất tối đa 5 quy tắc mỗi tuần",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Căn cứ ≥ 2 lần sửa ở ≥ 2 bài"
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Quy tắc đã xác nhận tự ghi vào sổ tay và tiêu chuẩn dựng",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Nút Xác nhận / Từ chối trên Telegram",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Trang Học hỏi trên Bảng điều khiển (quy tắc, cặp trước–sau)",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Báo cáo tuần 21:00 Chủ nhật; số liệu TikTok (tệp) và YouTube",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Lịch Windows đã đặt, lần đầu 20/12"
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Ghi chép cách làm của kênh khác",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "Từ video mẫu và đường dẫn Director gửi"
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "36 bài kiểm tra tự động; toàn bộ dự án đạt",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": ""
+  },
+  {
+    "hm": "E",
+    "buoc": "Xây dựng",
+    "viec": "Khởi động lại máy chủ để dùng mã mới",
     "xong": 0,
     "trang_thai": "chua",
     "ghi_chu": ""
@@ -594,18 +650,26 @@
   {
     "hm": "E",
     "buoc": "Xây dựng",
-    "viec": "Trang xem cặp trước–sau trên Bảng điều khiển",
+    "viec": "Kết nối YouTube (Director làm một lần)",
     "xong": 0,
-    "trang_thai": "chua",
-    "ghi_chu": ""
+    "trang_thai": "cho",
+    "ghi_chu": "Cần tạo ứng dụng trên Google Cloud"
   },
   {
     "hm": "E",
-    "buoc": "Xây dựng",
-    "viec": "Báo cáo hiệu quả tuần",
+    "buoc": "Chạy thật",
+    "viec": "Báo cáo chạy đúng giờ 4 Chủ nhật liên tiếp",
     "xong": 0,
     "trang_thai": "chua",
-    "ghi_chu": "Lượt xem, tỷ lệ xem hết"
+    "ghi_chu": "Từ 20/12"
+  },
+  {
+    "hm": "E",
+    "buoc": "Chạy thật",
+    "viec": "Quy tắc đề xuất đầu tiên; Director xác nhận ít nhất một nửa",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Dự kiến khoảng 10/01/2027"
   },
   {
     "hm": "E",
@@ -613,7 +677,15 @@
     "viec": "Có ít nhất 10 quy tắc được Director xác nhận",
     "xong": 0,
     "trang_thai": "chua",
-    "ghi_chu": ""
+    "ghi_chu": "Dự kiến cuối 1 – đầu 2/2027"
+  },
+  {
+    "hm": "E",
+    "buoc": "Chạy thật",
+    "viec": "Tỷ lệ duyệt ngay lần đầu và mức sửa tốt hơn mốc tuần 14–20/12",
+    "xong": 0,
+    "trang_thai": "chua",
+    "ghi_chu": "Khoảng tháng 2/2027"
   },
   {
     "hm": "BC",

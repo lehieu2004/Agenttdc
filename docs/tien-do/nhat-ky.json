@@ -2,6 +2,16 @@
   {
     "ngay": "2026-12-13",
     "hm": "E",
+    "viec": "Agent Học hỏi: kho quy tắc chỉ Director xác nhận, đề xuất tối đa 5 quy tắc mỗi tuần, nút trên Telegram, trang Học hỏi, số liệu TikTok/YouTube, ghi chép kênh khác, lịch 21:00 Chủ nhật"
+  },
+  {
+    "ngay": "2026-12-13",
+    "hm": "E",
+    "viec": "Director duyệt thiết kế Agent Học hỏi (ADR-0014)"
+  },
+  {
+    "ngay": "2026-12-13",
+    "hm": "E",
     "viec": "Viết dự thảo tài liệu yêu cầu và ADR-0014 cho Agent Học hỏi; kiểm tra dữ liệu thật: chưa có cặp trước–sau nào dùng được"
   },
   {

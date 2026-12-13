@@ -293,3 +293,141 @@ export async function qcSendAnyway(token: string, assetVersionId: string, reason
     body: JSON.stringify({ reason }),
   });
 }
+
+// ---- Agent Học hỏi (Agent E, ADR-0014) ----
+
+export type RuleStatus = "DE_XUAT" | "DA_XAC_NHAN" | "TU_CHOI" | "NGUNG_AP_DUNG";
+export type RuleAction = "XAC_NHAN" | "SUA_VA_XAC_NHAN" | "TU_CHOI" | "NGUNG";
+
+export interface FeedbackPointInfo {
+  id: string;
+  source_kind: string;
+  content_key: string;
+  kind: string;
+  topic: string;
+  summary: string;
+  before: string;
+  after: string;
+  note: string;
+  one_off: boolean;
+  at: string;
+}
+
+export interface StyleRuleInfo {
+  id: string;
+  code: string;
+  kind: "DIEN_DAT" | "DUNG";
+  topic: string;
+  text: string;
+  example_before: string;
+  example_after: string;
+  scope: "LAU_DAI" | "RIENG_LOAI";
+  scope_detail: string;
+  standard_change: string;
+  conflict_note: string;
+  replaces_codes: string[];
+  status: RuleStatus;
+  proposed_week: string;
+  decided_at: string | null;
+  evidence: FeedbackPointInfo[];
+  events: { action: string; to_status: string; channel: string; note: string; old_text: string; new_text: string; at: string }[];
+}
+
+export interface ScriptStats {
+  week_start: string;
+  scripts_decided: number;
+  approved_first_time: number;
+  approved_first_pct: number | null;
+  revision_requests: number;
+  revisions_per_script: number | null;
+  sheet_edits: number;
+  avg_edit_size_pct: number | null;
+}
+
+export interface VideoMetricInfo {
+  platform: string;
+  post_id: string;
+  title: string;
+  posted_on: string;
+  views: number | null;
+  avg_watch_sec: number | null;
+  completion_pct: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  new_followers: number | null;
+}
+
+export interface LearningReportInfo {
+  week_start: string;
+  week_end: string;
+  created_at: string;
+  scripts: ScriptStats;
+  scripts_last_week: ScriptStats;
+  scripts_baseline: ScriptStats | null;
+  videos: {
+    videos_decided: number;
+    approved_first_time: number;
+    compare_metrics: Record<string, Record<string, number | null>> | null;
+    qc_over_flagged: { video: string; items: string[] }[];
+    qc_missed: { video: string; note: string }[];
+  };
+  points_total: number;
+  points_by_topic: Record<string, number>;
+  proposed_this_week: StyleRuleInfo[];
+  active_counts: Record<string, number>;
+  store_nearly_full: string[];
+  no_proposal_reason?: string;
+  run: { errors?: string[] };
+}
+
+export interface LearningPair {
+  source_id: string;
+  source_kind: string;
+  kind: string;
+  content_key: string;
+  at: string;
+  note: string;
+  before: string | Record<string, unknown>;
+  after: string | Record<string, unknown>;
+  complete: boolean;
+  edit_size?: number | null;
+}
+
+export interface ChannelNoteInfo {
+  id: string;
+  channel: string;
+  link: string;
+  sample_file: string;
+  aspect: string;
+  observation: string;
+  written_by: string;
+  created_at: string;
+}
+
+export interface LearningOverview {
+  report: LearningReportInfo | null;
+  rules: StyleRuleInfo[];
+  pairs: LearningPair[];
+  notes: ChannelNoteInfo[];
+  performance: { videos: VideoMetricInfo[]; count: number; enough_to_compare: boolean; youtube_connected: boolean };
+  limits: { per_week: number; full_at: number };
+}
+
+export async function fetchLearning(token: string): Promise<LearningOverview> {
+  return apiFetch("/api/learning/overview", token);
+}
+
+export async function decideRule(token: string, ruleId: string, action: RuleAction, text?: string, note = ""): Promise<StyleRuleInfo> {
+  return apiFetch(`/api/learning/rules/${ruleId}/decide`, token, {
+    method: "POST",
+    body: JSON.stringify({ action, text, note }),
+  });
+}
+
+export async function addChannelNote(
+  token: string,
+  payload: { aspect: string; observation: string; channel: string; link: string }
+): Promise<ChannelNoteInfo> {
+  return apiFetch("/api/learning/notes", token, { method: "POST", body: JSON.stringify(payload) });
+}

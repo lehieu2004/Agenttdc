@@ -120,6 +120,7 @@ def _save(db: Session, row: dict[str, Any]) -> bool:
     if exists:
         return False
     db.add(VideoMetric(**row))
+    db.flush()  # a row repeated in the same file is then seen as a duplicate
     return True
 
 

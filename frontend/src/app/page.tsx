@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { LearningView } from "@/components/LearningView";
 import { LoginForm } from "@/components/LoginForm";
 import { LogView } from "@/components/LogView";
 import { PlanView } from "@/components/PlanView";
@@ -36,6 +37,7 @@ const VIEWS = [
   { id: "plan", name: "Kế hoạch tháng" },
   { id: "review", name: "Phê duyệt" },
   { id: "produce", name: "Sản xuất" },
+  { id: "learn", name: "Học hỏi" },
   { id: "log", name: "Nhật ký" },
 ] as const;
 
@@ -233,6 +235,9 @@ export default function HomePage() {
             onDone={onDone}
             onError={onError}
           />
+        )}
+        {view === "learn" && (
+          <LearningView token={token} isDirector={data.user.role === "HUMAN_DIRECTOR"} onDone={onDone} onError={onError} />
         )}
         {view === "log" && <LogView logs={data.logs} runs={data.runs} />}
       </main>

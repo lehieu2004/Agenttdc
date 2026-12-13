@@ -1,6 +1,6 @@
 # ADR-0014: Agent Học hỏi (Agent E)
 
-- **Trạng thái:** Director đã chốt 4 điểm mở (2026-12-13); **chờ duyệt toàn bộ thiết kế**. Chưa viết mã.
+- **Trạng thái:** **Đã chốt** (Director duyệt toàn bộ thiết kế 2026-12-13). Đã triển khai; chờ dữ liệu thật để nghiệm thu chạy thật.
 - **Ngày:** 2026-12-13
 - **Chi tiết:** [docs/03-product-requirements/prd-learning-agent.md](../docs/03-product-requirements/prd-learning-agent.md)
 - **Liên quan:** ADR-0009 (Agent E = bộ phận 2, 7, 8; bộ nhớ phong cách), ADR-0011 (bản trước–sau của Agent B), ADR-0012 (thông số dựng của Agent C), ADR-0013 (phiếu kiểm tra của Agent D)
@@ -37,3 +37,20 @@ Xem PRD mục 13: nơi xác nhận quy tắc, cách lấy số liệu xem, làm 
 - Thêm vai trò, tài khoản, 5 bảng mới (chỉ thêm), một thư mục mã mới, một trang Bảng điều khiển, một tác vụ lịch. Không sửa mã Agent A–D.
 - Sổ tay biên tập và tiêu chuẩn dựng có thêm hai dấu mốc; phần giữa do mã viết.
 - Nghiệm thu đầy đủ kéo dài tới khoảng tháng 2/2027.
+
+## Đã triển khai (2026-12-13)
+- Mã trong `backend/app/learning/`: `models.py` (6 bảng: `feedback_points`, `style_rules`, `style_rule_events`, `video_metrics`, `channel_notes`, `learning_reports`; mọi bảng trừ `style_rules` chặn sửa, xóa; `style_rules` chặn mọi thay đổi không đi qua hàm quyết định của Director), `rules.py` (đề xuất, quyết định, ghi sổ tay và tiêu chuẩn giữa hai dấu mốc, giữ nguyên kiểu xuống dòng của tệp), `sources.py` (đọc bản trước–sau của Agent B, quyết định video và phiếu Agent D; chỉ đọc), `ai.py` (Claude tách ý sửa, gom nhóm, ghi chép video mẫu), `metrics.py` (tệp CSV TikTok, YouTube qua cổng chính thức chỉ đọc), `notes.py` (ghi chép kênh khác, chặn trích dài, bỏ ghi chép chép lời video), `service.py` (lần chạy tuần, báo cáo, Telegram).
+- Vai trò `LEARNING_AGENT`, tài khoản và Agent `learning_agent` "Agent Học hỏi (Agent E)", không quyền duyệt. Đã tạo trên cơ sở dữ liệu thật (không xóa gì).
+- Telegram: tin báo tuần kèm đường dẫn; mỗi đề xuất một tin có nút Xác nhận / Từ chối, đi qua cùng hàm quyết định (`telegram_bot.py` thêm một nhánh, nút kịch bản không đổi).
+- Đường `/api/learning/...` (xem, quyết định, đề xuất, ghi chép); trang **"Học hỏi"** trên Bảng điều khiển: báo cáo tuần, thẻ quy tắc (Xác nhận / Sửa câu chữ rồi xác nhận / Từ chối / Ngừng áp dụng), cặp trước–sau, số liệu xem, ghi chép kênh khác.
+- Lệnh `learning-run`, `learning-report`, `style-rules` (chỉ đọc), `metrics-import`, `youtube-connect`.
+- Sổ tay biên tập mục 15 và tiêu chuẩn dựng mục 13 có hai dấu mốc; các lịch của Agent B không sửa, không đổi giờ.
+- Tác vụ Windows Task Scheduler `TDC\Agent E - hoc hoi tuan`, 21:00 Chủ nhật, lần đầu 20/12/2026 (`backend/scripts/learning-week.cmd`, nhật ký `backend/logs/learning-week.log`).
+- Thư mục `VIDEO/So lieu/TikTok/` cho tệp số liệu TikTok.
+- 36 bài kiểm tra tự động (`backend/tests/test_learning_agent.py`).
+
+## Chưa làm
+- **Khởi động lại máy chủ** để trang "Học hỏi" và nút Telegram dùng mã mới.
+- **Kết nối YouTube:** Director tạo ứng dụng loại "Desktop app" trên Google Cloud (miễn phí, bật YouTube Analytics API và YouTube Data API), rồi chạy `python -m app.cli youtube-connect` một lần. Chưa kết nối thì báo cáo ghi "chưa kết nối", không lỗi.
+- Tên cột của tệp TikTok tải về chưa được thử trên tệp thật; mã nhận nhiều cách viết tiếng Anh và tiếng Việt và liệt kê cột lạ. Kiểm lại với tệp thật đầu tiên.
+- Nghiệm thu chạy thật: PRD mục 10.2 (4 đến 8 tuần).
