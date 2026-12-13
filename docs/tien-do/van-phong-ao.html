@@ -342,9 +342,21 @@ function build3d(){
    else if(fails===2)showErr('Máy này không vẽ được cảnh 3D: '+(err&&err.message||err));
   }
   const w=stage.clientWidth,h=stage.clientHeight;
-  for(const l of labels){v.copy(l.p).project(camera);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;
-   if(!vis){l.el.style.visibility='hidden';continue}l.el.style.visibility='';
-   l.el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,${l.dept?'-50%':'-100%'})`}
+  /* đặt nhãn, tránh chồng lên nhau: nhãn quan trọng đặt trước, nhãn sau đẩy lên trên hoặc ẩn */
+  const rank=l=>{const c=l.el.classList;return l.dept?0:c.contains('sel')?1:c.contains('human')?2:c.contains('live')?3:c.contains('build')?4:5};
+  const shown=[];
+  for(const l of labels){v.copy(l.p).project(camera);l.vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&getComputedStyle(l.el).display!=='none';
+   l.sx=(v.x+1)/2*w;l.sy=(1-v.y)/2*h;if(l.vis){l.r=rank(l);shown.push(l)}else l.el.style.visibility='hidden'}
+  shown.sort((a,b)=>a.r-b.r);
+  const placed=[],hit=(x0,y0,x1,y1)=>placed.some(p=>x0<p[2]&&x1>p[0]&&y0<p[3]&&y1>p[1]);
+  for(const l of shown){
+   const lw=l.el.offsetWidth||60,lh=l.el.offsetHeight||20,y0=l.dept?l.sy-lh/2:l.sy-lh;
+   const tries=l.dept?[[0,0]]:[[0,0],[0,-1],[-.6,0],[.6,0],[0,1.1],[-.6,-1],[.6,-1],[0,-2]];
+   let x=l.sx-lw/2,y=y0,ok=false;
+   for(const [dx,dy] of tries){const tx=l.sx-lw/2+dx*(lw+6),ty=y0+dy*(lh+3);if(!hit(tx-2,ty-1,tx+lw+2,ty+lh+1)){x=tx;y=ty;ok=true;break}}
+   if(!ok&&l.r>1){l.el.style.visibility='hidden';continue}
+   placed.push([x-2,y-1,x+lw+2,y+lh+1]);
+   l.el.style.visibility='';l.el.style.transform=`translate(${x}px,${y}px)`}
   raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);
  stop=()=>{cancelAnimationFrame(raf);off.forEach(f=>f());renderer.dispose();renderer.domElement.remove();labs.innerHTML='';stop=null};
