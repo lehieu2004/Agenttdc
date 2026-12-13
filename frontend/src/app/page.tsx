@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AgentsView } from "@/components/AgentsView";
 import { LearningView } from "@/components/LearningView";
 import { LoginForm } from "@/components/LoginForm";
 import { LogView } from "@/components/LogView";
@@ -38,6 +39,7 @@ const VIEWS = [
   { id: "review", name: "Phê duyệt" },
   { id: "produce", name: "Sản xuất" },
   { id: "learn", name: "Học hỏi" },
+  { id: "agents", name: "Agent" },
   { id: "log", name: "Nhật ký" },
 ] as const;
 
@@ -147,6 +149,8 @@ export default function HomePage() {
   const pendingScripts = data.content.items.filter((i) => i.script && !i.review && i.date >= today);
   const toReview = waiting + pendingScripts.length;
   const viewName = VIEWS.find((v) => v.id === view)?.name;
+  // ADR-0016: only the Director and the technical admin steer agents (the server checks this too).
+  const canSteer = data.user.role === "HUMAN_DIRECTOR" || data.user.role === "SYSTEM_ADMIN";
 
   const go = (id: ViewId) => {
     setView(id);
@@ -176,7 +180,7 @@ export default function HomePage() {
       <aside className="side">
         <div className="brand">TDC AI Enterprise</div>
         <nav aria-label="Menu chính">
-          {VIEWS.map((v) => (
+          {VIEWS.filter((v) => v.id !== "agents" || canSteer).map((v) => (
             <button key={v.id} aria-current={view === v.id ? "page" : undefined} onClick={() => go(v.id)}>
               {v.name}
               {v.id === "review" && toReview > 0 && <span className="count num">{toReview}</span>}
@@ -238,6 +242,9 @@ export default function HomePage() {
         )}
         {view === "learn" && (
           <LearningView token={token} isDirector={data.user.role === "HUMAN_DIRECTOR"} onDone={onDone} onError={onError} />
+        )}
+        {view === "agents" && canSteer && (
+          <AgentsView token={token} onGo={(id) => go(id as ViewId)} onDone={(m) => { setError(""); setSuccess(m); }} onError={onError} />
         )}
         {view === "log" && <LogView logs={data.logs} runs={data.runs} />}
       </main>

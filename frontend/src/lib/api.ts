@@ -433,3 +433,41 @@ export async function addChannelNote(
 ): Promise<ChannelNoteInfo> {
   return apiFetch("/api/learning/notes", token, { method: "POST", body: JSON.stringify(payload) });
 }
+
+// ---------- Agent control screen (ADR-0016) ----------
+
+export interface AgentScheduleInfo {
+  key: string;
+  label: string;
+  found: boolean;
+  state: string | null;
+  next_run: string | null;
+  last_run: string | null;
+  last_result: number | null;
+}
+
+export interface AgentControlInfo {
+  code: string;
+  name: string;
+  role_description: string;
+  is_active: boolean;
+  mode: "windows" | "claude_app" | "on_demand";
+  note: string;
+  view: string | null;
+  scheduler_reachable: boolean;
+  schedules: AgentScheduleInfo[];
+  recent_runs: AgentRunInfo[];
+  log_tail: string;
+}
+
+export async function fetchAgentControl(token: string): Promise<AgentControlInfo[]> {
+  return apiFetch("/api/agents/control", token);
+}
+
+export async function runAgentSchedule(token: string, code: string, key: string): Promise<AgentControlInfo> {
+  return apiFetch(`/api/agents/${encodeURIComponent(code)}/schedules/${encodeURIComponent(key)}/run`, token, { method: "POST" });
+}
+
+export async function setAgentActive(token: string, code: string, active: boolean): Promise<AgentControlInfo> {
+  return apiFetch(`/api/agents/${encodeURIComponent(code)}/${active ? "resume" : "pause"}`, token, { method: "POST" });
+}

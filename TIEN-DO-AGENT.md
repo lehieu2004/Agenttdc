@@ -16,7 +16,7 @@
 
 | # | Hạng mục | Tiến độ | Tình trạng | Việc tiếp theo |
 |---|---|---|---|---|
-| 0 | Nền tảng chung (duyệt, đăng nhập, Bảng điều khiển, Telegram) | **64%** (7/11) | Đang chạy | Thông báo Email/Zalo; bảo mật trước khi đưa lên mạng |
+| 0 | Nền tảng chung (duyệt, đăng nhập, Bảng điều khiển, Telegram) | **69%** (9/13) | Đang chạy; Bảng điều khiển đã ra mạng tại admin.tdcagen.id.vn | Đăng nhập 2 lớp; giao việc bằng lời; Email/Zalo |
 | A | Agent Dữ liệu thị trường | **75%** (12/16) | Đang chạy thật | Chạy thật 2 tuần để nghiệm thu; chờ ICO trả lời |
 | B | Agent Biên tập nội dung | **53%** (9/17) | Mã xong, chuẩn bị chạy thật | **Thứ Hai 14/12: chuyển 4 lịch sang sổ tay** |
 | C | Agent Dựng video | **93%** (14/15) | Mã xong, chờ cảnh quay thật | **Director quay, chép vào `Video gốc/1`, khởi động lại máy chủ** |
@@ -25,7 +25,7 @@
 | — | Báo cáo tài chính 07:00 hằng ngày | **0%** (0/3) | Chưa bắt đầu | Làm sau khi Agent A ổn định |
 
 ```
-Nền tảng   █████████████░░░░░░░  64%
+Nền tảng   ██████████████░░░░░░  69%
 Agent A    ███████████████░░░░░  75%
 Agent B    ███████████░░░░░░░░░  53%
 Agent C    ███████████████████░  93%
@@ -59,7 +59,7 @@ TỔNG       ██████████████░░░░░░  69%  
 
 ## 3. CHI TIẾT TỪNG HẠNG MỤC
 
-### 0. Nền tảng chung — 64%
+### 0. Nền tảng chung — 69%
 
 - [x] Tài liệu nền tảng: hiến chương, sơ đồ tổ chức, kiến trúc, dữ liệu, quy chế duyệt
 - [x] Cơ sở dữ liệu và kho lưu tệp chạy bằng Docker
@@ -68,9 +68,11 @@ TỔNG       ██████████████░░░░░░  69%  
 - [x] Bảng điều khiển tiếng Việt (kế hoạch, duyệt, xem nhật ký Agent)
 - [x] Telegram: thông báo, duyệt kịch bản, kịch bản cả tuần
 - [x] Kế hoạch nội dung tự động hằng ngày
+- [x] Đưa Bảng điều khiển ra mạng: https://admin.tdcagen.id.vn qua Cloudflare Tunnel, có HTTPS; Văn phòng ảo tại `/van-phong` (ADR-0015; chạy trên máy Director, chỉ khi máy bật)
+- [x] Màn hình điều khiển Agent (trang "Agent"): lịch, chạy ngay, tạm dừng, bật lại Agent A và E; nhật ký từng Agent; B, C, D chỉ xem hoặc dẫn sang trang giao việc (ADR-0016)
 - [ ] Thông báo qua Email — **0%**
 - [ ] Thông báo qua Zalo — **0%**
-- [ ] Bảo mật trước khi đưa lên mạng: nhật ký không sửa được ở cơ sở dữ liệu, HTTPS, đăng nhập 2 lớp — **0%**
+- [ ] Bảo mật trước khi đưa lên mạng: nhật ký không sửa được ở cơ sở dữ liệu, đăng nhập 2 lớp (HTTPS đã có qua Cloudflare) — **0%**
 - [ ] Lịch chạy tự động bằng n8n (hiện dùng lịch của Windows, chỉ chạy khi máy bật) — **0%**
 
 ### A. Agent Dữ liệu thị trường — 75%
@@ -216,6 +218,8 @@ TỔNG       ██████████████░░░░░░  69%  
 
 | Ngày | Việc đã xong | Hạng mục |
 |---|---|---|
+| 2026-12-13 | Màn hình điều khiển Agent: xem lịch, chạy ngay, tạm dừng, bật lại Agent A và E; nhật ký từng Agent; chỉ Director và quản trị kỹ thuật (ADR-0016, 13 bài kiểm tra) | 0 |
+| 2026-12-13 | Bảng điều khiển ra mạng tại https://admin.tdcagen.id.vn (Cloudflare Tunnel, HTTPS); Văn phòng ảo 3D tại `/van-phong`; nâng Next.js bản vá bảo mật (ADR-0015) | 0 |
 | 2026-12-13 | Agent Học hỏi: kho quy tắc chỉ Director xác nhận, đề xuất tối đa 5 quy tắc mỗi tuần, nút Telegram, trang Học hỏi, số liệu TikTok/YouTube, ghi chép kênh khác, lịch 21:00 Chủ nhật | E |
 | 2026-12-13 | Director duyệt thiết kế Agent Học hỏi (ADR-0014) | E |
 | 2026-12-13 | Viết dự thảo tài liệu yêu cầu và ADR-0014 cho Agent Học hỏi; kiểm tra dữ liệu thật | E |

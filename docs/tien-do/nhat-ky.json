@@ -1,6 +1,16 @@
 [
   {
     "ngay": "2026-12-13",
+    "hm": "NT",
+    "viec": "Màn hình điều khiển Agent trên Bảng điều khiển: xem lịch, chạy ngay, tạm dừng, bật lại Agent A và E; nhật ký từng Agent; chỉ Director và quản trị kỹ thuật (ADR-0016, 13 bài kiểm tra)"
+  },
+  {
+    "ngay": "2026-12-13",
+    "hm": "NT",
+    "viec": "Bảng điều khiển ra mạng tại https://admin.tdcagen.id.vn (Cloudflare Tunnel, HTTPS); Văn phòng ảo 3D tại /van-phong; nâng Next.js bản vá bảo mật (ADR-0015)"
+  },
+  {
+    "ngay": "2026-12-13",
     "hm": "E",
     "viec": "Agent Học hỏi: kho quy tắc chỉ Director xác nhận, đề xuất tối đa 5 quy tắc mỗi tuần, nút trên Telegram, trang Học hỏi, số liệu TikTok/YouTube, ghi chép kênh khác, lịch 21:00 Chủ nhật"
   },

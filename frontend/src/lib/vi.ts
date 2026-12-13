@@ -15,6 +15,8 @@ const STATUS: Record<string, string> = {
   SUPERSEDED: "Đã thay bằng bản mới",
   RUNNING: "Đang chạy",
   SUCCEEDED: "Thành công",
+  SUCCESS: "Thành công",
+  COMPLETED: "Hoàn thành",
   FAILED: "Thất bại",
 };
 
@@ -68,6 +70,9 @@ const ACTION: Record<string, string> = {
   SCRIPT_APPROVED: "Duyệt kịch bản",
   SCRIPT_REVISION_REQUIRED: "Yêu cầu sửa kịch bản",
   USERNAME_CHANGED: "Đổi tên đăng nhập",
+  AGENT_RUN_NOW: "Cho Agent chạy ngay",
+  AGENT_PAUSED: "Tạm dừng Agent",
+  AGENT_RESUMED: "Bật lại Agent",
 };
 
 const RESOURCE: Record<string, string> = {
@@ -78,6 +83,7 @@ const RESOURCE: Record<string, string> = {
   department: "Phòng ban",
   endpoint: "Chức năng",
   script: "Kịch bản",
+  agent: "Agent",
 };
 
 const SCREEN_ERRORS: [RegExp, string][] = [
@@ -92,6 +98,9 @@ const SCREEN_ERRORS: [RegExp, string][] = [
   [/Scope mismatch/i, "Sản phẩm không được duyệt cho định dạng này."],
   [/Unsupported media scope/i, "Định dạng sản phẩm không được hỗ trợ."],
   [/Script changed/i, "Kịch bản vừa được viết lại. Hãy tải lại trang và đọc bản mới."],
+  [/Agent is paused/i, "Agent đang tạm dừng. Bấm \"Bật lại\" trước khi cho chạy."],
+  [/Task Scheduler unavailable/i, "Không điều khiển được lịch Windows trên máy chủ. Hãy thử lại sau."],
+  [/not run by a server schedule/i, "Agent này không chạy bằng lịch trên máy chủ."],
   [/not found/i, "Không tìm thấy dữ liệu."],
   [/Failed to fetch|NetworkError/i, "Không kết nối được máy chủ. Hãy kiểm tra cửa sổ backend."],
 ];

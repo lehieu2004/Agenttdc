@@ -58,6 +58,22 @@
   {
     "hm": "NT",
     "buoc": "Xây dựng",
+    "viec": "Đưa Bảng điều khiển ra mạng: admin.tdcagen.id.vn qua Cloudflare Tunnel, có HTTPS; Văn phòng ảo tại /van-phong",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "ADR-0015; chạy trên máy Director, chỉ khi máy bật"
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
+    "viec": "Màn hình điều khiển Agent: trạng thái, bật/tắt, giao việc, nhật ký từng Agent",
+    "xong": 1,
+    "trang_thai": "xong",
+    "ghi_chu": "ADR-0016; bản 1: lịch Windows của Agent A, E; B, C, D chỉ xem hoặc dẫn sang trang giao việc"
+  },
+  {
+    "hm": "NT",
+    "buoc": "Xây dựng",
     "viec": "Thông báo qua Email",
     "xong": 0,
     "trang_thai": "chua",
@@ -74,10 +90,10 @@
   {
     "hm": "NT",
     "buoc": "Xây dựng",
-    "viec": "Bảo mật trước khi đưa lên mạng: nhật ký không sửa được, HTTPS, đăng nhập 2 lớp",
+    "viec": "Bảo mật trước khi đưa lên mạng: nhật ký không sửa được, đăng nhập 2 lớp",
     "xong": 0,
     "trang_thai": "chua",
-    "ghi_chu": ""
+    "ghi_chu": "HTTPS đã có qua Cloudflare (2026-12-13)"
   },
   {
     "hm": "NT",

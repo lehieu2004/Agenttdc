@@ -9,6 +9,8 @@ const TONE: Record<string, string> = {
   RELEASED: "good",
   DONE: "good",
   SUCCEEDED: "good",
+  SUCCESS: "good",
+  COMPLETED: "good",
   REJECTED: "bad",
   FAILED: "bad",
   IN_PROGRESS: "info",

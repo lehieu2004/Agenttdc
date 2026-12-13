@@ -100,3 +100,7 @@ button.item[aria-pressed="true"], .item.now { background: var(--accent-soft); }
   .today, .review, .line { grid-template-columns: minmax(0, 1fr); }
   .line { gap: 6px; }
 }
+
+/* Agent control screen (ADR-0016) */
+pre.log { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 12px 14px; border-radius: 8px; background: #0f1720; color: #d7e0ea; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+details > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
