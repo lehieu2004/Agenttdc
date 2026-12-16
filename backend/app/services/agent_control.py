@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,6 +21,42 @@ LOG_LINES = 30
 # Windows Task Scheduler result codes worth naming.
 RESULT_RUNNING = 267009  # SCHED_S_TASK_RUNNING
 RESULT_NEVER_RUN = 267011  # SCHED_S_TASK_HAS_NOT_RUN
+
+# "Run now" is refused for this long after the last start, so a double click cannot start two runs.
+RUN_COOLDOWN_SECONDS = 30
+_last_run: dict[str, float] = {}
+
+
+def cooldown_left(run_id: str) -> int:
+    """Seconds still to wait before this schedule may be started again from the screen (0 = may start)."""
+    started = _last_run.get(run_id)
+    if started is None:
+        return 0
+    return max(0, int(RUN_COOLDOWN_SECONDS - (time.monotonic() - started) + 0.999))
+
+
+def mark_run(run_id: str) -> None:
+    _last_run[run_id] = time.monotonic()
+
+
+def is_paused(db, code: str) -> bool:
+    """True when the Director paused this agent. Every scheduled entry point checks this, not only the screen."""
+    from sqlalchemy import select
+
+    from app.db.models import Agent
+
+    active = db.scalar(select(Agent.is_active).where(Agent.code == code))
+    return active is False  # no row yet = never paused
+
+
+def out_of_sync(is_active: bool, rows: list[dict], reachable: bool) -> bool:
+    """The saved on/off flag disagrees with what Task Scheduler really has."""
+    states = [r["state"] for r in rows if r["found"]]
+    if not reachable or not states:
+        return False
+    if is_active:
+        return any(st == "Disabled" for st in states)
+    return any(st != "Disabled" for st in states)
 
 
 @dataclass(frozen=True)

@@ -110,6 +110,12 @@ export function AgentsView({
           <div className="notice bad" role="alert">Không đọc được lịch Windows trên máy chủ. Thông tin lịch có thể thiếu.</div>
         )}
 
+        {steerable && a.out_of_sync && (
+          <div className="notice bad" role="alert">
+            Công tắc bật/tắt không khớp với lịch Windows thật. Bấm "Tạm dừng" hoặc "Bật lại" để đồng bộ lại.
+          </div>
+        )}
+
         {a.schedules.length > 0 && (
           <div className="list">
             {a.schedules.map((s) => {

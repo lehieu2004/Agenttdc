@@ -455,6 +455,7 @@ export interface AgentControlInfo {
   note: string;
   view: string | null;
   scheduler_reachable: boolean;
+  out_of_sync: boolean;
   schedules: AgentScheduleInfo[];
   recent_runs: AgentRunInfo[];
   log_tail: string;
