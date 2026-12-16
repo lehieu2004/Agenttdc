@@ -59,8 +59,16 @@ from app.db.models import User, UserRole
 from app.market.models import TermsStatus
 from app.db.session import Base, SessionLocal, engine
 from app.services.auth_service import create_session, set_password
-from app.services import script_history
+from app.services import agent_control, script_history
 from app.services.script_service import inputs_for_week, is_day, scripts_to_rewrite
+
+
+# Commands that start work by themselves (a schedule or a hand run). A paused agent must not run them.
+PAUSABLE_COMMANDS = {
+    "market-collect": "market_data_agent",
+    "market-bulletin": "market_data_agent",
+    "learning-run": "learning_agent",
+}
 
 
 def main() -> None:
@@ -127,6 +135,9 @@ def main() -> None:
 
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
+        paused = PAUSABLE_COMMANDS.get(args.command)
+        if paused and agent_control.is_paused(db, paused):
+            sys.exit(f"Agent '{paused}' đang tạm dừng (Bảng điều khiển, trang Agent). Bấm 'Bật lại' trước khi chạy.")
         if args.command == "script-feedback":
             today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
             print(json.dumps(scripts_to_rewrite(db, today), ensure_ascii=False, indent=2))

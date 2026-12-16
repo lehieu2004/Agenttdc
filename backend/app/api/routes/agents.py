@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -10,6 +11,8 @@ from app.db.models import Agent, AgentRun, User, UserRole
 from app.db.session import get_db
 from app.services import agent_control
 from app.services.audit_service import record_audit_log
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/agents", tags=["agents"])
 
@@ -80,6 +83,7 @@ class AgentControlOut(BaseModel):
     note: str
     view: str | None
     scheduler_reachable: bool
+    out_of_sync: bool = False
     schedules: list[ScheduleOut]
     recent_runs: list[AgentRunOut]
     log_tail: str
@@ -100,6 +104,7 @@ def _control_view(db: Session, agent: Agent, known: dict | None = None, queried:
         note=spec.note,
         view=spec.view,
         scheduler_reachable=reachable,
+        out_of_sync=agent_control.out_of_sync(agent.is_active, schedules, reachable),
         schedules=[ScheduleOut(**s) for s in schedules],
         recent_runs=[AgentRunOut.model_validate(r) for r in runs],
         log_tail=agent_control.log_tail(spec),
@@ -124,9 +129,10 @@ def _windows_spec(code: str) -> agent_control.AgentSpec:
 
 
 def _scheduler_error(exc: Exception) -> HTTPException:
+    logger.warning("Task Scheduler call failed: %s", exc)  # the detail stays on the server
     return HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail=f"Task Scheduler unavailable: {exc}",
+        detail="Task Scheduler unavailable",
     )
 
 
@@ -156,10 +162,25 @@ def run_schedule_now(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
     if not agent.is_active:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Agent is paused")
+    run_id = f"{code}:{schedule.key}"
+    try:
+        info = agent_control.scheduler.query([schedule.task_name]).get(schedule.task_name)
+    except (agent_control.SchedulerUnavailable, ValueError) as exc:
+        raise _scheduler_error(exc) from exc
+    if info and info.get("state") == "Running":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This schedule is already running")
+    wait = agent_control.cooldown_left(run_id)
+    if wait:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Started a moment ago; try again in {wait}s",
+            headers={"Retry-After": str(wait)},
+        )
     try:
         agent_control.scheduler.run(schedule.task_name)
     except agent_control.SchedulerUnavailable as exc:
         raise _scheduler_error(exc) from exc
+    agent_control.mark_run(run_id)
     record_audit_log(
         db,
         actor_id=user.id,
@@ -176,10 +197,29 @@ def run_schedule_now(
 def _set_active(db: Session, user: User, code: str, active: bool) -> AgentControlOut:
     agent = _agent_or_404(db, code)
     spec = _windows_spec(code)
+    changed: list[agent_control.Schedule] = []
     try:
         for s in spec.schedules:
             agent_control.scheduler.set_enabled(s.task_name, active)
+            changed.append(s)
     except agent_control.SchedulerUnavailable as exc:
+        stuck = []  # schedules already switched that we could not switch back
+        for s in changed:
+            try:
+                agent_control.scheduler.set_enabled(s.task_name, not active)
+            except agent_control.SchedulerUnavailable:
+                stuck.append(s.key)
+        if stuck:
+            record_audit_log(
+                db,
+                actor_id=user.id,
+                actor_role=user.role,
+                action="AGENT_SCHEDULE_PARTIAL",
+                resource_type="agent",
+                resource_id=agent.code,
+                detail=f"wanted={'on' if active else 'off'};not_restored={','.join(stuck)}",
+            )
+            db.commit()
         raise _scheduler_error(exc) from exc
     agent.is_active = active
     record_audit_log(
